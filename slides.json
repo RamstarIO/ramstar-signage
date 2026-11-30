@@ -164,6 +164,58 @@
       "duration": 10
     },
     {
+      "title": "Santa In Your Pocket - Dec 4",
+      "type": "event",
+      "tag": "Annual holiday game",
+      "name": "Santa In Your Pocket",
+      "date": "2026-12-04",
+      "time": "Game ends at 3:00 PM",
+      "note": "3 Santas go out Friday morning. Who's hiding one?",
+      "decor": ["snow", "lights"],
+      "duration": 12
+    },
+    {
+      "title": "Santa In Your Pocket - Dec 11",
+      "type": "event",
+      "tag": "Annual holiday game",
+      "name": "Santa In Your Pocket",
+      "date": "2026-12-11",
+      "start": "2026-12-05",
+      "time": "Game ends at 3:00 PM",
+      "note": "3 Santas go out Friday morning. Who's hiding one?",
+      "decor": ["snow", "lights"],
+      "duration": 12
+    },
+    {
+      "title": "Santa In Your Pocket - Dec 18",
+      "type": "event",
+      "tag": "Annual holiday game",
+      "name": "Santa In Your Pocket",
+      "date": "2026-12-18",
+      "start": "2026-12-12",
+      "time": "Game ends at 3:00 PM",
+      "note": "3 Santas go out Friday morning. Who's hiding one?",
+      "decor": ["snow", "lights"],
+      "duration": 12
+    },
+    {
+      "title": "Santa In Your Pocket - rules",
+      "type": "value",
+      "tag": "Santa In Your Pocket",
+      "name": "How to play",
+      "label": "Every Friday until Dec 18",
+      "start": "2026-11-30",
+      "end": "2026-12-18",
+      "examples": [
+        "Got a Santa? Keep it in your pocket. Only one at a time.",
+        "If someone asks, you must hand it over.",
+        "No asking right back.",
+        "Leaving the building? Pass your Santa to a coworker first.",
+        "Holding a Santa at 3:00 PM? Bring it to Jamie for a prize!"
+      ],
+      "duration": 15
+    },
+    {
       "title": "Upcoming holidays",
       "type": "holidays",
       "holidays": [

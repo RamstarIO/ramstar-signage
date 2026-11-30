@@ -1,0 +1,11 @@
+--- a/templates.js
++++ b/templates.js
+@@ -698,7 +698,7 @@
+       const badge = logoBadge("right", "light");
+       const parts = { name, text: slide.name, badge };
+       if (examples.length) {
+-        const label = anim(h("div", "t-value-label", "What it looks like here"));
++        const label = anim(h("div", "t-value-label", slide.label || "What it looks like here"));
+         const list = h("ul", "t-examples");
+         Object.assign(parts, { label, list });
+         examples.forEach((text, i) => {
