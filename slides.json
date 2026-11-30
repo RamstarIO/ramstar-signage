@@ -33,9 +33,9 @@
         "Family members are prohibited from winning"
       ],
       "closes": "Guesses close Fri, Dec 4 · 12:00 PM",
-      "reveal": false,
-      "answer": "",
-      "winner": "",
+      "reveal": true,
+      "answer": "Mike Krakana",
+      "winner": "John Sr",
       "duration": 10
     },
     {
