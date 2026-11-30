@@ -29,7 +29,8 @@
  *     "streak": { "done": 2, "unit": "Week", "next": "keep it going" },
  *     "message": "Your hard work is paying off.", "until": "2026-10-30" }
  *   (shoutout: "theme" is "orange" (default) or "navy"; "tag" and "cheer" are optional;
- *    "streak.done" 1-5 shows a chip per period in one row, 6-10 in two rows, 11+ one "N Weeks in a row" chip.)
+ *    "streak.done" 1-5 shows a chip per period in one row, 6-8 and 10 in two rows, 9 in three rows of 3,
+ *    11+ one "N Weeks in a row" chip.)
  *   { "type": "photo-feature", "photo": "slides/c4c/2026-pumpkins.jpg", "photoPosition": "30% 50%",
  *     "label": "Our Carve 4 Cancer entry", "logo": "slides/c4c/carve4cancer-logo.png",
  *     "headline": "Thank you,\n*Vanessa!*", "body": "Vanessa painted our witch...",
@@ -1209,10 +1210,11 @@
   const SO_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4,12.5 9.5,18 20,6.5"/></svg>';
 
   // Up to 5 completed periods get a chip each in one row ("Week 1".."Week 5");
-  // 6-10 get a chip each in two rows (the top row takes the extra one when odd);
+  // 6-8 and 10 get a chip each in two rows (the top row takes the extra one when odd),
+  // 9 in three rows of 3;
   // from 11 on they collapse into one ("11 Weeks in a row"). The dashed "next"
   // chip ("Week 3 · keep it going") follows when streak.next is set, beside the
-  // two rows when there are two. --i orders the beat (row by row, next chip last).
+  // rows when there are several. --i orders the beat (row by row, next chip last).
   function streakChips(streak) {
     const done = Number(streak.done);
     if (!Number.isInteger(done) || done < 1) {
@@ -1229,7 +1231,7 @@
     const row = h("div", grid ? "t-so-streak t-so-streak--grid" : "t-so-streak");
     const weeks = grid ? h("div", "t-so-weeks") : null;
     if (weeks) {
-      weeks.style.setProperty("--cols", Math.ceil(done / 2));
+      weeks.style.setProperty("--cols", done === 9 ? 3 : Math.ceil(done / 2)); // 9: a 3x3 square
       row.appendChild(weeks);
     }
     chips.forEach(([kind, label], i) => {
@@ -1253,9 +1255,10 @@
   //    until it is at most 2 lines; 3. the done streak chips step 50 -> 34 px
   //    (4 px steps) until the row is no wider than 1680 px; 4. the message
   //    steps 40 -> 36 -> 34 px until it is at most 3 lines; 5. if the foot
-  //    reaches into the bottom padding and the chips are in two rows, they keep
-  //    stepping down (to 34 px), then the message steps down (to 34 px), until
-  //    it fits; 6. if it still does, the message is dropped rather than overlap.
+  //    reaches into the bottom padding and the chips are in rows, they keep
+  //    stepping down (to 34 px), then the headline (to 110 px, 4 px steps), then
+  //    the message (to 34 px), until it fits; 6. if it still does, the message is
+  //    dropped rather than overlap.
   function fitShoutout(root, { frame, team, cheer, ach, streak, msg, foot }) {
     const probe = h("div", "t-measure");
     probe.appendChild(root);
@@ -1289,6 +1292,10 @@
         for (const size of SO_CHIP_SIZES.filter((s) => s < current)) {
           root.style.setProperty("--so-c", `${size}px`);
           if (!overflows()) break;
+        }
+        const headNow = parseFloat(root.style.getPropertyValue("--so-h")) || SO_HEAD_MAX;
+        for (let size = headNow - SO_HEAD_STEP; size >= SO_HEAD_MIN && overflows(); size -= SO_HEAD_STEP) {
+          root.style.setProperty("--so-h", `${size}px`);
         }
         const msgNow = parseFloat(root.style.getPropertyValue("--so-m")) || SO_MSG_SIZES[0];
         for (const size of SO_MSG_SIZES.filter((s) => s < msgNow)) {
@@ -1345,6 +1352,8 @@
       const img = h("img");
       img.src = LOGO_REVERSE;
       img.alt = "Ramstar";
+      img.width = 1600; // the logo's real size, so the fit rules see its height before it loads
+      img.height = 635;
       logo.appendChild(img);
 
       add(frame,

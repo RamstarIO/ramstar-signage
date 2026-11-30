@@ -114,8 +114,8 @@
       "type": "shoutout",
       "theme": "orange",
       "team": "MFG Team",
-      "achievement": "Our Manufacturing Team hit its *on-time delivery targets* EIGHT weeks in a row!",
-      "streak": { "done": 8, "unit": "Week", "next": "keep it going" },
+      "achievement": "Our Manufacturing Team hit its *on-time delivery targets* NINE weeks in a row!",
+      "streak": { "done": 9, "unit": "Week", "next": "keep it going" },
       "message": "Your hard work, teamwork, and commitment are paying off!"
     },
     {
