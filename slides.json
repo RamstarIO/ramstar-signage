@@ -24,14 +24,6 @@
       "duration": 12
     },
     {
-      "title": "Welcome back Rachelle",
-      "src": "slides/bg-navy.png",
-      "start": "2026-11-23",
-      "end": "2026-11-27",
-      "overlay": { "tag": "Back on the team", "title": "Welcome back, *Rachelle!*", "body": "Great to have you back with us." },
-      "duration": 10
-    },
-    {
       "type": "photo-game",
       "title": "Guess the Baby",
       "photo": "slides/baby/2026-11-30.jpg",
