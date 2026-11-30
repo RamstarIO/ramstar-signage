@@ -12,7 +12,8 @@
  *   { "type": "spotlight", "kind": "Customer", "name": "Acme Fab", "since": "2012",
  *     "blurb": "Laser-cut brackets every week.", "logo": "slides/logos/acme.png" }
  *   { "type": "milestone", "number": "100,000", "label": "Cuts completed", "note": "This year. Thank you, team." }
- *   { "type": "value", "index": "1 of 5", "name": "We Partner", "examples": ["...", "..."] }
+ *   { "type": "value", "index": "1 of 5", "name": "We Partner", "label": "What it looks like here",
+ *     "examples": ["...", "..."] }
  *   { "type": "event", "name": "Fall BBQ", "date": "2026-10-17", "time": "12:00 PM",
  *     "location": "Shop floor", "note": "Burgers on us.", "decor": ["snow", "ornaments"] }
  *   (event: "decor" is optional, one name or a list of "snow", "lights", "ornaments" or "none";
@@ -698,7 +699,7 @@
       const badge = logoBadge("right", "light");
       const parts = { name, text: slide.name, badge };
       if (examples.length) {
-        const label = anim(h("div", "t-value-label", "What it looks like here"));
+        const label = anim(h("div", "t-value-label", slide.label || "What it looks like here"));
         const list = h("ul", "t-examples");
         Object.assign(parts, { label, list });
         examples.forEach((text, i) => {
