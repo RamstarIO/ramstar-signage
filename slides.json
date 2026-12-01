@@ -82,15 +82,19 @@
     {
       "title": "Birthdays",
       "type": "birthdays",
-      "month": "NOVEMBER",
+      "month": "DECEMBER",
       "people": [
         {
-          "day": "Wed 11",
-          "name": "Adam Duguay"
+          "day": "Sat 5",
+          "name": "Tibor Ostrogonac"
         },
         {
-          "day": "Wed 18",
-          "name": "Rachelle Da Dalt"
+          "day": "Fri 18",
+          "name": "Dean McBrayne"
+        },
+        {
+          "day": "Sat 19",
+          "name": "Bob MacKay"
         }
       ],
       "duration": 10
@@ -121,10 +125,9 @@
     {
       "title": "Work anniversaries",
       "type": "anniversaries",
-      "month": "NOVEMBER",
+      "month": "DECEMBER",
       "people": [
-        { "day": "Fri 20", "name": "Michael Dojcinovski", "years": 3 },
-        { "day": "Sun 22", "name": "John Winkfield Jr.", "years": 15 }
+        { "day": "Sun 20", "name": "Bruce Jackson", "years": 9 }
       ]
     },
     {
