@@ -1,10 +1,10 @@
 {
   "on": true,
-  "guest": "CFIB",
-  "people": "",
-  "from": "2026-11-17T10:15",
-  "until": "2026-11-17T11:00",
+  "guest": "Iljin Canada",
+  "people": "Hoon Chung",
+  "from": "2026-12-09T09:00",
+  "until": "2026-12-09T11:00",
   "visits": [
-    { "guest": "CFIB", "people": "", "from": "2026-11-17T10:15", "until": "2026-11-17T11:00" }
+    { "guest": "Iljin Canada", "people": "Hoon Chung", "from": "2026-12-09T09:00", "until": "2026-12-09T11:00" }
   ]
 }
