@@ -2,9 +2,9 @@
   "on": true,
   "guest": "Iljin Canada",
   "people": "Hoon Chung",
-  "from": "2026-12-09T09:00",
-  "until": "2026-12-09T11:00",
+  "from": "2026-12-09T09:015",
+  "until": "2026-12-09T10:00",
   "visits": [
-    { "guest": "Iljin Canada", "people": "Hoon Chung", "from": "2026-12-09T09:00", "until": "2026-12-09T11:00" }
+    { "guest": "Iljin Canada", "people": "Hoon Chung", "from": "2026-12-09T09:10", "until": "2026-12-09T10:00" }
   ]
 }
