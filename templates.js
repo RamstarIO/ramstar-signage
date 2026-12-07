@@ -31,6 +31,11 @@
  *   (shoutout: "theme" is "orange" (default) or "navy"; "tag" and "cheer" are optional;
  *    "streak.done" 1-5 shows a chip per period in one row, 6-8 and 10 in two rows, 9 in three rows of 3,
  *    11+ one "N Weeks in a row" chip.)
+ *   { "type": "streak-milestone", "tag": "MFG Team · On-time delivery", "headline": "Ten weeks.\n*Every target hit.*",
+ *     "sub": "Ten straight weeks of on-time delivery.", "count": 10, "unit": "Week", "label": "Weeks in a row" }
+ *   (streak-milestone: "count" 1-15 draws a chip per period, five per row, and is the big number; above 15
+ *    it warns and draws 15 chips. "\n" breaks the headline, its *accent* is gold. "unit" defaults to "Week",
+ *    "label" to "Weeks in a row". Chips turn gold one by one, then the number rises in.)
  *   { "type": "photo-feature", "photo": "slides/c4c/2026-pumpkins.jpg", "photoPosition": "30% 50%",
  *     "label": "Our Carve 4 Cancer entry", "logo": "slides/c4c/carve4cancer-logo.png",
  *     "headline": "Thank you,\n*Vanessa!*", "body": "Vanessa painted our witch...",
@@ -1366,6 +1371,80 @@
       add(root, star("t-star--shoutout", orange ? "#FFAE4A" : "#194B98"), frame);
       fitShoutout(root, { frame, team, cheer, ach, streak, msg, foot });
       return starLast(root, anim);
+    }
+  };
+
+  // ---------- Streak milestone ----------
+  // A big streak (e.g. MFG's 10 weeks of on-time delivery): a chip per period
+  // turns gold left to right behind a white cut line, then the big gold count
+  // rises in. Layout and motion follow docs/design/streak-milestone/README.md.
+  // Gold is reserved for this type.
+
+  const SM_MAX = 15;          // five chips per row, three rows at most
+  const SM_GOLD_START = 1900; // ms: the chip grid (4th part, 1200 ms + 700 ms rise) has landed
+  const SM_GOLD_STEP = 350;   // ms between chips
+  const SM_NUM_AFTER = 500;   // ms after the last chip starts
+  const SM_LABEL_AFTER = 500; // ms after the number starts
+
+  // One chip: the steel outline, the gold layer that slides over it (a clip
+  // wrapper and a counter-sliding copy, so the text never squashes), and the cut line.
+  function smChip(label, i) {
+    const chip = h("div", "t-sm-chip");
+    chip.style.setProperty("--i", i);
+    const face = () => {
+      const ck = h("span", "t-sm-ck");
+      ck.innerHTML = SO_TICK; // static SVG, so the tick doesn't depend on the TV's fonts
+      return [h("span", "t-sm-w", label), ck];
+    };
+    const gold = h("div", "t-sm-gold");
+    gold.setAttribute("aria-hidden", "true");
+    const goldIn = add(h("div", "t-sm-gold-in"), ...face());
+    add(chip, ...face(), add(gold, goldIn), h("div", "t-sm-cut"));
+    return chip;
+  }
+
+  types["streak-milestone"] = {
+    load() {
+      if (!document.fonts || !document.fonts.load) return null;
+      return Promise.all([
+        document.fonts.load('800 120px "Barlow Condensed"'),
+        document.fonts.load('700 26px "Barlow Condensed"'),
+        document.fonts.load('500 40px "Barlow"')
+      ]).then(() => null, () => null);
+    },
+    render(slide) {
+      let count = Math.floor(Number(slide.count));
+      if (!(count >= 1)) {
+        console.warn(`streak-milestone: "count" should be a whole number from 1 to ${SM_MAX}; showing 1`);
+        count = 1;
+      }
+      const chips = Math.min(count, SM_MAX);
+      if (count > SM_MAX) console.warn(`streak-milestone: "count" ${count} is above ${SM_MAX}; showing ${SM_MAX} chips`);
+      const unit = String(slide.unit || "Week").trim();
+
+      const anim = sequencer();
+      const root = slideRoot("navy t-slide--streak", slide, "none");
+      const main = h("div", "t-sm-main");
+      const grid = h("div", "t-sm-grid");
+      for (let i = 0; i < chips; i += 1) grid.appendChild(smChip(`${unit} ${i + 1}`, i));
+      add(main,
+        anim(tag(slide.tag || "Streak milestone")),
+        anim(withAccent("t-title t-sm-head", slide.headline || "")),
+        anim(slide.sub ? h("p", "t-sm-sub", slide.sub) : null),
+        anim(grid));
+
+      // The number follows the last chip, whatever the count.
+      const numAt = SM_GOLD_START + (chips - 1) * SM_GOLD_STEP + SM_NUM_AFTER;
+      const labelAt = numAt + SM_LABEL_AFTER;
+      root.style.setProperty("--sm-start", `${SM_GOLD_START}ms`);
+      root.style.setProperty("--sm-num-at", `${numAt}ms`);
+      root.style.setProperty("--sm-label-at", `${labelAt}ms`);
+      root.style.setProperty("--star-at", `${labelAt + 600}ms`); // the star still comes last
+
+      const big = add(h("div", "t-sm-big"),
+        h("div", "t-sm-num", String(count)),
+        h("div", "t-sm-label", slide.label || "Weeks in a row"));
+      return add(root, star("t-star--streak", "rgba(255,255,255,0.10)"), main, big, logoBadge("right", "navy"));
     }
   };
 
