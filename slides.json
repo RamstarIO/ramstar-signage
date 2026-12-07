@@ -26,16 +26,16 @@
     {
       "type": "photo-game",
       "title": "Guess the Baby",
-      "photo": "slides/baby/2026-11-30.jpg",
+      "photo": "slides/baby/2026-12-07.jpg",
       "rules": [
         "Guesses submitted on WhatsApp",
         "One baby per week",
         "Family members are prohibited from winning"
       ],
-      "closes": "Guesses close Fri, Dec 4 · 12:00 PM",
-      "reveal": true,
-      "answer": "Mike Krakana",
-      "winner": "John Sr",
+      "closes": "Guesses close Fri, Dec 11 · 12:00 PM",
+      "reveal": false,
+      "answer": "",
+      "winner": "",
       "duration": 10
     },
     {
