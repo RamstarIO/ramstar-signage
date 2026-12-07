@@ -33,9 +33,9 @@
         "Family members are prohibited from winning"
       ],
       "closes": "Guesses close Fri, Dec 11 · 12:00 PM",
-      "reveal": false,
-      "answer": "",
-      "winner": "",
+      "reveal": true,
+      "answer": "John Sr",
+      "winner": "Eric Kearsey",
       "duration": 10
     },
     {
