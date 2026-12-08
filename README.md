@@ -503,11 +503,12 @@ To change the design, edit `weather.css` (layout and sizes) or the `render` func
 
 ### NFL slides
 
-Three slide types, built live from `nfl.json`. No images and nothing to update by hand:
+Four slide types, built live from `nfl.json`. No images and nothing to update by hand:
 
 ```json
 { "type": "nfl-scoreboard", "duration": 16 },
 { "type": "nfl-standings",  "duration": 20 },
+{ "type": "nfl-bracket",    "duration": 16 },
 { "type": "nfl-next",       "duration": 16 }
 ```
 
@@ -516,6 +517,7 @@ Three slide types, built live from `nfl.json`. No images and nothing to update b
 | `nfl-scoreboard` | Every game of the current week, 8 per screen: final scores, live score with quarter and clock, or kick-off day and time (Eastern). Teams on bye are listed on the last screen. |
 | `nfl-standings` | One screen per conference (AFC, then NFC). Left: "In the playoffs today", seeds 1–7 (`Bye` = first-round bye for the 1 seed, division name for division leaders, `WC` = wild card). Right: "In the hunt", seeds 8–16 with games behind the 7th seed (`—` when level). Clinched spots get an orange ✓; eliminated teams are dimmed. Seeds are ESPN's official playoff seeds; nothing is calculated here. |
 | `nfl-next` | The week after the scoreboard's week: each matchup with day and time, 8 per screen, byes on the last screen. |
+| `nfl-bracket` | Playoffs only: the whole bracket on one screen. AFC Wild Card, Divisional and Championship columns on the left, the Super Bowl in the centre, the NFC mirrored on the right. Each matchup shows both teams' seeds, logos, abbreviations and scores, plus Final, the kick-off day and time, or a Live pill with the quarter and clock. Losers are dimmed, and the 1 seeds sit at the top of the Wild Card column with "First-round bye". The current round's heading is orange. Matchups ESPN hasn't scheduled yet show as TBD: later rounds are never predicted, because the NFL reseeds after each round. Once the Super Bowl is final, the champion appears under it. Seeds are ESPN's final regular-season seeds. |
 
 | Key | Meaning |
 |---|---|
@@ -526,13 +528,13 @@ Three slide types, built live from `nfl.json`. No images and nothing to update b
 
 **Which week:** the scoreboard shows a week from its Thursday game through the following Wednesday, so on Monday morning it still shows the week just played, including Monday night's game. It moves on early Thursday morning (about 3 AM Eastern). "Up next" is always the week after.
 
-**When they hide:** all three hide themselves from after the Super Bowl until Week 1 (the off-season). Standings also hide during the playoffs. A slide with nothing to show (e.g. "Up next" in Week 18, before the wild-card matchups are set) is skipped, as is any NFL slide whose data is more than 36 hours old.
+**When they hide:** all four hide themselves from after the Super Bowl until Week 1 (the off-season). Standings show only in the regular season and the bracket only in the playoffs (from Wild Card week until the Wednesday after the Super Bowl), so list both and exactly one of them appears. If ESPN's playoff data looks wrong, the bracket is skipped while the other NFL slides carry on. A slide with nothing to show (e.g. "Up next" in Week 18, before the wild-card matchups are set) is skipped, as is any NFL slide whose data is more than 36 hours old.
 
 **Where the data comes from:** `scripts/build-nfl.mjs` reads ESPN's public NFL scoreboard, standings and teams endpoints and boils them down to a ~20 KB `nfl.json`. The [Deploy site](#publishing-to-github-pages) workflow runs it every 15 minutes and publishes the result with the site. `nfl.json` is never committed (it's in `.gitignore`), so nothing touches `main`. Team logos are loaded straight from ESPN's image server by each TV and are never stored in this repo; if a logo can't load, that team gets the coloured circle.
 
 - ESPN's endpoints are free but **unofficial and undocumented**: they can change without notice. The script checks the shape of what it gets (e.g. that every team has a playoff seed) and, if anything looks wrong, the last good `nfl.json` stays published.
 - GitHub runs scheduled jobs on a best-effort basis, often 5–30 minutes late, so live scores can trail the real game by roughly 15–45 minutes. Finals appear within the hour.
-- To test locally, add `"url": "tests/fixture-nfl.json"` to the slides (a saved Week 4 file; its Monday night game was edited to look live). To build real data on your Mac: `node scripts/build-nfl.mjs nfl.json` (Node 20+); add `--now=2026-10-08T12:00:00Z` to see what a given moment would show.
+- To test locally, add `"url": "tests/fixture-nfl.json"` to the slides (a saved Week 4 file; its Monday night game was edited to look live), or `"url": "tests/fixture-nfl-playoffs.json"` to the bracket (last season's real playoffs as of Divisional Sunday, with one game edited to look live and the later rounds still TBD). `--season=2025` rebuilds a past season, e.g. `node scripts/build-nfl.mjs out.json --season=2025 --now=2026-02-10T12:00:00Z` for the bracket after a Super Bowl. To build real data on your Mac: `node scripts/build-nfl.mjs nfl.json` (Node 20+); add `--now=2026-10-08T12:00:00Z` to see what a given moment would show.
 
 ### Accountability chart: `data/accountability.json`
 

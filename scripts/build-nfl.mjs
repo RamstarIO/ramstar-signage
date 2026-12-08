@@ -3,7 +3,10 @@
  * Builds nfl.json for the NFL slides (nfl.js) from ESPN's public NFL endpoints.
  * Run by .github/workflows/pages.yml on a schedule; never committed.
  *
- *   node scripts/build-nfl.mjs [out.json] [--now=2026-10-05T12:00:00Z]
+ *   node scripts/build-nfl.mjs [out.json] [--now=2026-10-05T12:00:00Z] [--season=2025]
+ *
+ * --season rebuilds a past season (with --now inside it), e.g. to make the
+ * playoff test file tests/fixture-nfl-playoffs.json.
  *
  * No dependencies: Node 20+ (global fetch, full ICU for Eastern time).
  * Exits non-zero if ESPN is unreachable or the data doesn't look right, so the
@@ -13,6 +16,13 @@
  * following Wednesday. ESPN's weeks run Wed 07:00Z to Wed 06:59Z, so we pick
  * the week containing (now - 24 h): the switch happens Thursday ~3 AM Eastern.
  * "next" is always the week after that.
+ *
+ * In the post-season, "bracket" holds every playoff round (Pro Bowl left out)
+ * for the nfl-bracket slide: seeds 1-7 from ESPN's final regular-season
+ * standings and each round's games as ESPN lists them. Later rounds are never
+ * predicted (the NFL reseeds); slots ESPN hasn't filled are drawn as TBD. A
+ * bracket that doesn't look right is left out (that slide is skipped) without
+ * failing the build.
  */
 import { writeFileSync } from "node:fs";
 
@@ -23,8 +33,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const args = process.argv.slice(2);
 const nowArg = args.find((a) => a.startsWith("--now="));
+const seasonArg = args.find((a) => a.startsWith("--season="));
 const outPath = args.find((a) => !a.startsWith("--"));
 const now = nowArg ? new Date(nowArg.slice(6)) : new Date();
+if (seasonArg && !/^--season=\d{4}$/.test(seasonArg)) fail(`bad ${seasonArg}: expected --season=YYYY`);
 
 async function getJson(url) {
   let lastErr;
@@ -206,9 +218,9 @@ function buildStandings(json, teams) {
     rows.sort((x, y) => x.seed - y.seed);
     const seeds = rows.map((r) => r.seed).join(",");
     if (rows.length !== 16 || seeds !== Array.from({ length: 16 }, (_, i) => i + 1).join(",")) {
-      fail(`${abbr} standings: expected playoff seeds 1-16, got [${seeds}]`);
+      throw new Error(`${abbr} standings: expected playoff seeds 1-16, got [${seeds}]`);
     }
-    if (rows.some((r) => !teams[r.team])) fail(`${abbr} standings: unknown team`);
+    if (rows.some((r) => !teams[r.team])) throw new Error(`${abbr} standings: unknown team`);
     // Games behind the 7th seed (ESPN's gamesBehind is vs the conference leader).
     const seventh = rows[6];
     for (const r of rows) {
@@ -217,13 +229,64 @@ function buildStandings(json, teams) {
     }
     out[abbr] = rows;
   }
-  if (!out.AFC || !out.NFC) fail("standings missing a conference");
+  if (!out.AFC || !out.NFC) throw new Error("standings missing a conference");
   return out;
+}
+
+// ---------- playoff bracket ----------
+
+const ROUNDS = [
+  { key: "wc", max: 3 },     // per conference; the 1 seed has a bye
+  { key: "div", max: 2 },
+  { key: "conf", max: 1 },
+  { key: "sb", max: 1 }
+];
+
+// rounds: [{ w, json }] for each playoff week except the Pro Bowl, in order.
+// cur: the scoreboard's week. Throws if anything looks wrong.
+function buildBracket(rounds, standJson, teams, cur) {
+  if (rounds.length !== ROUNDS.length) throw new Error(`expected ${ROUNDS.length} playoff rounds, got ${rounds.length}`);
+  const standings = buildStandings(standJson, teams);
+  const seeds = {};
+  const seedOf = {};
+  const confOf = {};
+  for (const c of ["AFC", "NFC"]) {
+    seeds[c] = standings[c].slice(0, 7).map((r) => ({ seed: r.seed, team: r.team }));
+    for (const r of seeds[c]) { seedOf[r.team] = r.seed; confOf[r.team] = c; }
+  }
+  // The round on now: the scoreboard's week, or (in Pro Bowl week) the next one.
+  const activeIdx = rounds.findIndex(({ w }) => w.start >= cur.start);
+  let champion = null;
+  const out = rounds.map(({ w, json }, i) => {
+    const { key, max } = ROUNDS[i];
+    const week = json ? buildWeek(json, w, teams) : null;
+    const games = (week ? week.games : []).map((g) => {
+      if (!seedOf[g.away] || !seedOf[g.home]) throw new Error(`${w.label}: ${g.away} at ${g.home} has an unseeded team`);
+      const game = { ...g, awaySeed: seedOf[g.away], homeSeed: seedOf[g.home] };
+      if (g.state === "post" && g.awayScore !== g.homeScore) game.winner = g.awayScore > g.homeScore ? g.away : g.home;
+      return game;
+    });
+    const round = { key, label: w.label, active: i === activeIdx };
+    if (key === "sb") {
+      if (games.length > max) throw new Error(`${w.label}: ${games.length} games`);
+      round.games = games;
+      if (games[0] && games[0].winner) champion = games[0].winner;
+    } else {
+      for (const c of ["AFC", "NFC"]) {
+        round[c] = games.filter((g) => confOf[g.home] === c).sort((x, y) => x.homeSeed - y.homeSeed);
+        if (round[c].length > max) throw new Error(`${w.label}: ${round[c].length} ${c} games`);
+        if (round[c].some((g) => confOf[g.away] !== c)) throw new Error(`${w.label}: a ${c} game has a team from the other conference`);
+      }
+    }
+    return round;
+  });
+  return { seeds, rounds: out, champion };
 }
 
 // ---------- main ----------
 
-const scoreboard = await getJson(`${SITE}/scoreboard`).catch((e) => fail(e.message));
+const calendarUrl = seasonArg ? `${SITE}/scoreboard?dates=${seasonArg.slice(9)}` : `${SITE}/scoreboard`;
+const scoreboard = await getJson(calendarUrl).catch((e) => fail(e.message));
 const { year, weeks } = weeksFrom(scoreboard);
 const ref = new Date(now.getTime() - DAY_MS);
 const idx = weeks.findIndex((w) => ref >= w.start && ref <= w.end);
@@ -236,19 +299,38 @@ if (idx !== -1) {
   result.phase = cur.seasontype === 2 ? "regular" : "post";
 
   const weekUrl = (w) => `${SITE}/scoreboard?dates=${year}&seasontype=${w.seasontype}&week=${w.week}`;
+  const standingsUrl = `${STANDINGS}?season=${year}&seasontype=2&level=3`;
   const [teamsJson, curJson, nxtJson, standJson] = await Promise.all([
     getJson(`${SITE}/teams`),
     getJson(weekUrl(cur)),
     nxt ? getJson(weekUrl(nxt)) : null,
-    result.phase === "regular" ? getJson(`${STANDINGS}?season=${year}&seasontype=2&level=3`) : null
+    result.phase === "regular" ? getJson(standingsUrl) : null
   ]).catch((e) => fail(e.message));
 
   const teams = buildTeams(teamsJson);
   result.teams = teams;
   result.current = buildWeek(curJson, cur, teams);
   result.next = nxtJson ? buildWeek(nxtJson, nxt, teams) : null;
-  result.standings = standJson ? buildStandings(standJson, teams) : null;
+  try {
+    result.standings = standJson ? buildStandings(standJson, teams) : null;
+  } catch (e) {
+    fail(e.message);
+  }
   if (cur.seasontype === 2 && !result.current) fail(`${cur.label} has no games`);
+
+  if (result.phase === "post") {
+    const roundWeeks = weeks.filter((w) => w.seasontype === 3 && !/pro bowl/i.test(w.label || ""));
+    try {
+      const [finalStandings, ...roundJsons] = await Promise.all([
+        getJson(standingsUrl),
+        ...roundWeeks.map((w) => getJson(weekUrl(w)))
+      ]);
+      result.bracket = buildBracket(roundWeeks.map((w, i) => ({ w, json: roundJsons[i] })), finalStandings, teams, cur);
+    } catch (e) {
+      console.error(`build-nfl: bracket left out: ${e.message}`);
+      result.bracket = null;
+    }
+  }
 }
 
 const text = JSON.stringify(result, null, 1) + "\n";
@@ -256,4 +338,6 @@ if (outPath) writeFileSync(outPath, text);
 else process.stdout.write(text);
 console.error(`build-nfl: ${result.phase}` +
   (result.current ? `, ${result.current.label} (${result.current.games.length} games, ${result.current.byes.length} byes)` : "") +
-  (result.next ? `, next ${result.next.label}` : ""));
+  (result.next ? `, next ${result.next.label}` : "") +
+  (result.bracket ? `, bracket (${result.bracket.rounds.find((r) => r.active)?.label || "no round"}` +
+    `${result.bracket.champion ? `, champion ${result.bracket.champion}` : ""})` : ""));

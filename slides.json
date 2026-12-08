@@ -278,6 +278,11 @@
       "duration": 16
     },
     {
+      "title": "NFL playoffs",
+      "type": "nfl-bracket",
+      "duration": 16
+    },
+    {
       "title": "NFL up next",
       "type": "nfl-next",
       "duration": 14
