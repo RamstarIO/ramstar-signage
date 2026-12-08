@@ -219,7 +219,10 @@
 }
 .nfl-note.is-clinched { color: #F7941D; }
 .nfl-note.is-clinched::after { content: " \2713"; }
-.nfl-row.is-out { opacity: 0.5; }
+/* Dim the row's contents, not the row: the row's own opacity is driven by the
+   entrance (.nfl-in), and a row-level 0.5 would beat .nfl-in's 0 and show the
+   row before its turn, then be overridden to 1 once it had risen in. */
+.nfl-row.is-out > * { opacity: 0.5; }
 .nfl-legend { font-size: 22px; font-weight: 500; color: #9FB0CC; margin-top: auto; text-align: right; padding-right: 110px; }
 
 /* ---------- Motion ----------
