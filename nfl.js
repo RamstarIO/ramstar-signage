@@ -8,6 +8,7 @@
  *   { "type": "nfl-scoreboard", "duration": 16 }   this week's games, 8 per screen, byes last
  *   { "type": "nfl-standings",  "duration": 16 }   playoff picture, AFC then NFC ("conference": "AFC" for one)
  *   { "type": "nfl-next",       "duration": 16 }   next week's matchups with day and time, byes last
+ *   { "type": "nfl-bracket",    "duration": 16 }   playoff bracket, post-season only (AFC | Super Bowl | NFC)
  * Optional on each: "logos": false (coloured circles with the team abbreviation
  * instead of logos), "url" (a different nfl.json, e.g. tests/fixture-nfl.json).
  *
@@ -17,7 +18,8 @@
  *
  * The slides hide themselves (load() rejects, so the player skips them) in the
  * off-season, when there are no games to show, or when nfl.json is more than
- * 36 hours old.
+ * 36 hours old. Standings show only in the regular season, the bracket only in
+ * the post-season, so the playlist lists both and one of them shows.
  *
  * The player calls load(slide) then render(slide, model). The pure parts are
  * exposed for testing: RamstarNFL.toModel(json, slide, now) and RamstarNFL.render(model).
@@ -35,7 +37,7 @@
   const cache = new Map();    // url -> { json, fetchedAt }
   const badLogos = new Set(); // logo URLs that failed: drawn as circles instead
 
-  const TITLES = { "nfl-scoreboard": "NFL Scoreboard", "nfl-standings": "NFL Standings", "nfl-next": "NFL Up Next" };
+  const TITLES = { "nfl-scoreboard": "NFL Scoreboard", "nfl-standings": "NFL Standings", "nfl-next": "NFL Up Next", "nfl-bracket": "NFL Playoffs" };
 
   // ---------- model ----------
 
@@ -53,6 +55,51 @@
     return pages;
   }
 
+  // Bracket columns per conference, outside in: key in nfl.json, heading, slots.
+  const BRACKET_COLS = [["wc", "Wild Card", 3], ["div", "Divisional", 2], ["conf", "Championship", 1]];
+
+  // Rounds and seeds come from build-nfl.mjs; slots ESPN hasn't filled yet
+  // become { tbd: true }. Nothing is predicted (the NFL reseeds).
+  function bracketModel(json, base) {
+    const b = json.phase === "post" ? json.bracket : null;
+    const byKey = {};
+    ((b && Array.isArray(b.rounds)) ? b.rounds : []).forEach((r) => { byKey[r.key] = r; });
+    if (!b || !b.seeds || !byKey.wc || !byKey.sb) throw new Error("No NFL playoff bracket to show");
+    const pad = (games, n) => {
+      const list = (games || []).slice(0, n);
+      while (list.length < n) list.push({ tbd: true });
+      return list;
+    };
+    const side = (conf) => ({
+      conf,
+      top: ((b.seeds[conf] || []).find((s) => s.seed === 1) || {}).team || null,
+      columns: BRACKET_COLS.map(([key, heading, n]) => ({
+        heading,
+        active: !!(byKey[key] && byKey[key].active),
+        games: pad(byKey[key] && byKey[key][conf], n)
+      }))
+    });
+    const active = b.rounds.find((r) => r.active);
+    const model = {
+      ...base,
+      title: active ? active.label : "Playoffs",
+      kicker: active && json.current && json.current.label === active.label ? json.current.range : "",
+      sides: [side("AFC"), side("NFC")],
+      sb: { heading: byKey.sb.label || "Super Bowl", active: !!byKey.sb.active, game: pad(byKey.sb.games, 1)[0] },
+      champion: b.champion || null,
+      pages: []
+    };
+    const teams = new Set();
+    const games = [model.sb.game];
+    model.sides.forEach((s) => {
+      if (s.top) teams.add(s.top);
+      s.columns.forEach((c) => games.push(...c.games));
+    });
+    games.filter((g) => !g.tbd).forEach((g) => { teams.add(g.away); teams.add(g.home); });
+    model.bracketTeams = [...teams];
+    return model;
+  }
+
   function toModel(json, slide, now) {
     if (!json || typeof json !== "object") throw new Error("nfl.json is empty");
     const age = now - new Date(json.generatedAt);
@@ -68,6 +115,8 @@
       logos: slide.logos !== false,
       updated: new Date(json.generatedAt)
     };
+
+    if (kind === "nfl-bracket") return bracketModel(json, base);
 
     if (kind === "nfl-standings") {
       if (!json.standings) throw new Error("No NFL standings to show");
@@ -131,6 +180,7 @@
       (p.byes || []).forEach((t) => set.add(t));
       (p.rows || []).forEach((r) => set.add(r.team));
     });
+    (model.bracketTeams || []).forEach((t) => set.add(t));
     return [...set];
   }
 
@@ -356,6 +406,93 @@
     add(root, body);
   }
 
+  // ---------- bracket ----------
+
+  const CHAMP_NAME_FONT = "800 50px 'Barlow Condensed'";
+  const CHAMP_NAME_MAX = 320;  // px for the champion's name (see .nfl-champ in nfl.css)
+
+  // Cards are narrow, so teams go by seed, logo and abbreviation.
+  function bracketLine(model, abbr, seed, score, isLoser) {
+    const line = h("div", `nfl-bline${isLoser ? " is-loser" : ""}`);
+    add(line,
+      h("span", "nfl-bseed", seed),
+      mark(model, abbr, "nfl-mark--tiny"),
+      h("span", "nfl-name", abbr),
+      score !== undefined ? h("span", "nfl-score", score) : null
+    );
+    return line;
+  }
+
+  function bracketCard(model, g) {
+    if (g.tbd) {
+      const card = h("div", "nfl-bcard nfl-bcard--tbd");
+      add(card, h("span", "nfl-bcard-tbd", "TBD"));
+      return card;
+    }
+    const card = h("div", `nfl-bcard nfl-bcard--${g.state}`);
+    const out = (abbr) => g.state === "post" && !!g.winner && g.winner !== abbr;
+    add(card,
+      bracketLine(model, g.away, g.awaySeed, g.awayScore, out(g.away)),
+      bracketLine(model, g.home, g.homeSeed, g.homeScore, out(g.home))
+    );
+    const status = h("div", "nfl-bstatus");
+    if (g.state === "in") add(status, h("span", "nfl-live", "Live"), h("span", null, g.status));
+    else add(status, h("span", null, g.state === "pre" ? g.when : g.status));
+    add(card, status);
+    return card;
+  }
+
+  function byeCard(model, abbr) {
+    const card = h("div", "nfl-bcard nfl-bcard--bye");
+    add(card, bracketLine(model, abbr, 1), h("div", "nfl-bstatus", "First-round bye"));
+    return card;
+  }
+
+  function championBlock(model, abbr) {
+    const block = h("div", "nfl-champ");
+    add(block,
+      h("div", "nfl-champ-label", "\u2605 Champions"),
+      mark(model, abbr, "nfl-mark--champ"),
+      h("div", "nfl-champ-name", fittedName(model.teams[abbr], abbr, CHAMP_NAME_FONT, CHAMP_NAME_MAX))
+    );
+    return block;
+  }
+
+  // One screen: AFC Wild Card | Divisional | Championship, the Super Bowl in
+  // the centre, then the NFC mirrored. Columns rise in from the outside in.
+  function renderBracket(model, root, anim) {
+    const firstMs = anim.lastLands() - 200;
+    const column = (className, heading, active, cards, depth) => {
+      const col = h("div", `nfl-bcol ${className}${active ? " is-active" : ""}`);
+      const list = h("div", "nfl-bcol-cards");
+      cards.forEach((c, j) => list.appendChild(stagger(c, 0, depth * 4 + j + 1, firstMs)));
+      add(col, stagger(h("div", "nfl-bcol-head", heading), 0, depth * 4, firstMs), list);
+      return col;
+    };
+    const sides = model.sides.map((s, si) => {
+      const el = h("div", `nfl-bside nfl-bside--${s.conf.toLowerCase()}`);
+      const cols = h("div", "nfl-bcols");
+      const built = s.columns.map((c, d) => {
+        const cards = c.games.map((g) => bracketCard(model, g));
+        if (d === 0 && s.top) cards.unshift(byeCard(model, s.top));
+        return column("", c.heading, c.active, cards, d);
+      });
+      (si === 0 ? built : built.reverse()).forEach((c) => cols.appendChild(c));
+      add(el, stagger(h("div", "nfl-bconf", s.conf), 0, 0, firstMs), cols);
+      return el;
+    });
+    const centreCards = [bracketCard(model, model.sb.game)];
+    if (model.champion) centreCards.push(championBlock(model, model.champion));
+    const centre = h("div", "nfl-bside nfl-bside--centre");
+    add(centre, h("div", "nfl-bconf"),
+      column("nfl-bcol--sb", model.sb.heading, model.sb.active, centreCards, BRACKET_COLS.length));
+    const grid = h("div", "nfl-bracket");
+    add(grid, sides[0], centre, sides[1]);
+    const body = h("div", "nfl-body");
+    add(body, grid);
+    add(root, body);
+  }
+
   // ---------- render ----------
 
   function render(model, slide) {
@@ -366,6 +503,7 @@
     add(frame, header(model, anim, model.title, model.kicker, standings));
     add(root, frame);
     if (standings) renderStandings(model, frame, anim);
+    else if (model.kind === "nfl-bracket") renderBracket(model, frame, anim);
     else renderWeek(model, frame, anim);
     add(frame, footer(model));
     return root;
@@ -374,7 +512,7 @@
   window.RamstarNFL = { load, toModel, render };
 
   const types = (window.RamstarTypes = window.RamstarTypes || {});
-  ["nfl-scoreboard", "nfl-standings", "nfl-next"].forEach((name) => {
+  ["nfl-scoreboard", "nfl-standings", "nfl-next", "nfl-bracket"].forEach((name) => {
     types[name] = {
       load: (slide) => load(slide),
       render: (slide, model) => render(model, slide)

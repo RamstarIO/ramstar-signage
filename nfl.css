@@ -225,6 +225,103 @@
 .nfl-row.is-out > * { opacity: 0.5; }
 .nfl-legend { font-size: 22px; font-weight: 500; color: #9FB0CC; margin-top: auto; text-align: right; padding-right: 110px; }
 
+/* ---------- Playoff bracket: AFC | Super Bowl | NFC, one screen ----------
+   Widened 40 px each side past the frame padding; the logo badge stays put. */
+.nfl-bracket {
+  position: absolute;
+  inset: 0 -40px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
+  gap: 24px;
+}
+.nfl-bside { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nfl-bconf {
+  height: 52px;
+  font: 800 52px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.04em;
+}
+.nfl-bside--nfc .nfl-bconf { text-align: right; }
+.nfl-bcols { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.nfl-bcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; flex: 1; }
+.nfl-bcol-head {
+  padding-bottom: 8px;
+  border-bottom: 3px solid #194B98;
+  font: 700 26px/1 "Barlow Condensed", sans-serif;
+  color: #9FB0CC;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.nfl-bcol.is-active .nfl-bcol-head { color: #F7941D; border-bottom-color: #F7941D; }
+.nfl-bcol--sb .nfl-bcol-head { text-align: center; }
+.nfl-bcol-cards { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+
+.nfl-bcard {
+  box-sizing: border-box;
+  height: 132px;
+  padding: 8px 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 5px solid #194B98;
+  border-radius: 8px;
+}
+.nfl-bcard--in { border-left-color: #F7941D; }
+.nfl-bcard--tbd { align-items: center; background: none; border: 2px dashed rgba(255, 255, 255, 0.18); }
+.nfl-bcard-tbd { font: 700 30px/1 "Barlow Condensed", sans-serif; color: #9FB0CC; letter-spacing: 0.1em; }
+.nfl-bline { display: flex; align-items: center; gap: 8px; height: 42px; }
+.nfl-bseed {
+  width: 18px;
+  flex: none;
+  text-align: center;
+  font: 700 24px/1 "Barlow Condensed", sans-serif;
+  color: #F7941D;
+}
+.nfl-mark--tiny { width: 36px; height: 36px; }
+.nfl-mark--tiny .nfl-circle { font-size: 14px; }
+.nfl-mark--tiny .nfl-circle--3 { font-size: 12px; }
+.nfl-bline .nfl-name { font: 700 34px/1 "Barlow Condensed", sans-serif; }
+.nfl-bline .nfl-score { width: 48px; font-size: 38px; }
+.nfl-bline.is-loser .nfl-name,
+.nfl-bline.is-loser .nfl-score,
+.nfl-bline.is-loser .nfl-mark { opacity: 0.45; }
+.nfl-bstatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 26px;
+  font: 600 22px/1.2 "Barlow Condensed", sans-serif;
+  color: #D6DDEA;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.nfl-bstatus .nfl-live { padding: 3px 8px; font-size: 18px; }
+.nfl-bcard--bye .nfl-bline { height: 52px; }
+
+/* Super Bowl: the centre card a little larger, the champion below it */
+.nfl-bcol--sb .nfl-bcol-cards { justify-content: center; gap: 36px; }
+.nfl-bcol--sb .nfl-bcard { height: 150px; padding: 12px 18px 12px 14px; }
+.nfl-champ { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.nfl-champ-label {
+  font: 700 28px/1 "Barlow Condensed", sans-serif;
+  color: #F7941D;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.nfl-mark--champ { width: 120px; height: 120px; }
+.nfl-mark--champ .nfl-circle { font-size: 40px; }
+.nfl-champ-name {
+  max-width: 320px;
+  font: 800 50px/1 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---------- Motion ----------
    Parts rise in one after another (--d, set in nfl.js); later pages' parts
    start when their page appears. On leaving, everything slips up (--o). */
