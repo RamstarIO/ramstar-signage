@@ -1,11 +1,10 @@
 {
   "on": true,
-  "guest": "IBC",
-  "people": "Chris Abato",
-  "from": "2026-12-08T07:45",
-  "until": "2026-12-08T08:15",
+  "guest": "Iljin Canada",
+  "people": "Hoon Chung",
+  "from": "2026-12-09T09:15",
+  "until": "2026-12-09T10:00",
   "visits": [
-    { "guest": "IBC", "people": "Chris Abato", "from": "2026-12-08T07:45", "until": "2026-12-08T08:15" },
     { "guest": "Iljin Canada", "people": "Hoon Chung", "from": "2026-12-09T09:15", "until": "2026-12-09T10:00" }
   ]
 }
