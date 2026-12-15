@@ -33,9 +33,9 @@
         "Family members are prohibited from winning"
       ],
       "closes": "Guesses close Fri, Dec 18 · 12:00 PM",
-      "reveal": false,
-      "answer": "",
-      "winner": "",
+      "reveal": true,
+      "answer": "Derek Bavetta",
+      "winner": "Emily Kimball",
       "duration": 10
     },
     {
