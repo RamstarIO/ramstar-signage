@@ -36,7 +36,7 @@ Approved: canvas option "B on orange". This is a reusable slide type for any tea
 | `message` | Optional. The supporting paragraph at the bottom left. |
 | `until` | Optional `YYYY-MM-DD`. Use `isActive()` so the slide stops showing after this date. Shout-outs go stale. |
 
-**Streak chips:** for `done` 1–5, one ✓ chip per period ("Week 1" … "Week 5") in one row. For 6–10, one chip per period in rows, with the dashed chip beside them, centred: two rows for 6–8 and 10 (3 + 3 for 6; the top row takes the extra one when odd), three rows of 3 for 9. From 11 on, the completed periods collapse into a single chip, "✓ 11 Weeks in a row". If `next` is set, a dashed chip "Week {done+1} · {next}" follows. **Updating the streak is a one-number change:** set `done` to 3 next week.
+**Streak chips:** for `done` 1–5, one ✓ chip per period ("Week 1" … "Week 5") in one row. From 6 on, one chip per period in rows, with the dashed chip beside them, centred: two rows for 6–8 and 10 (3 + 3 for 6; the top row takes the extra one when odd), three rows of 3 for 9, and from 11 at most 5 per row in as few rows as that takes, spread evenly (4 + 4 + 3 for 11). Every period always keeps its own chip. If `next` is set, a dashed chip "Week {done+1} · {next}" follows. **Updating the streak is a one-number change:** set `done` to 3 next week.
 
 ## Layout (1920×1080)
 - Frame: padding 84 / 120, column, gap 28. Star outline top-right (900 px, right −220 / top −200): `#FFAE4A` on orange, `#194B98` on navy.

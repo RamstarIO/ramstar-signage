@@ -120,20 +120,19 @@
       "team": "MFG Team",
       "achievement": "Our Manufacturing Team hit its *on-time delivery targets* ELEVEN weeks in a row!",
       "streak": { "done": 11, "unit": "Week", "next": "keep it going" },
-      "message": "Your hard work, teamwork, and commitment are paying off!",
-      "enabled": false
+      "message": "Your hard work, teamwork, and commitment are paying off!"
     },
     {
-      "title": "MFG 11-week on-time milestone",
+      "title": "MFG 10-week on-time milestone",
       "type": "streak-milestone",
       "tag": "MFG Team · On-time delivery",
-      "headline": "Eleven weeks.\n*Every target hit.*",
-      "sub": "Eleven straight weeks of on-time delivery. Way to go, team!",
-      "count": 11,
+      "headline": "Ten weeks.\n*Every target hit.*",
+      "sub": "Ten straight weeks of on-time delivery. Way to go, team!",
+      "count": 10,
       "unit": "Week",
       "label": "Weeks in a row",
-      "start": "2026-12-14",
-      "end": "2026-12-20",
+      "start": "2026-12-07",
+      "end": "2026-12-13",
       "duration": 12
     },
     {

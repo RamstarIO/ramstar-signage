@@ -30,7 +30,7 @@
  *     "message": "Your hard work is paying off.", "until": "2026-10-30" }
  *   (shoutout: "theme" is "orange" (default) or "navy"; "tag" and "cheer" are optional;
  *    "streak.done" 1-5 shows a chip per period in one row, 6-8 and 10 in two rows, 9 in three rows of 3,
- *    11+ one "N Weeks in a row" chip.)
+ *    11+ at most 5 per row, rows spread evenly (11: 4 + 4 + 3).)
  *   { "type": "streak-milestone", "tag": "MFG Team · On-time delivery", "headline": "Ten weeks.\n*Every target hit.*",
  *     "sub": "Ten straight weeks of on-time delivery.", "count": 10, "unit": "Week", "label": "Weeks in a row" }
  *   (streak-milestone: "count" 1-15 draws a chip per period, five per row, and is the big number; above 15
@@ -1210,14 +1210,13 @@
   const SO_MSG_SIZES = [40, 36, 34]; // at most 3 lines
   const SO_CHIP_SIZES = [50, 46, 42, 38, 34]; // done chips, until the row fits SO_HEAD_AREA
   const SO_MAX_CHIPS = 5; // one row
-  const SO_MAX_GRID = 10; // two rows
   const SO_PAD_BOTTOM = 84;
   const SO_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4,12.5 9.5,18 20,6.5"/></svg>';
 
   // Up to 5 completed periods get a chip each in one row ("Week 1".."Week 5");
   // 6-8 and 10 get a chip each in two rows (the top row takes the extra one when odd),
-  // 9 in three rows of 3;
-  // from 11 on they collapse into one ("11 Weeks in a row"). The dashed "next"
+  // 9 in three rows of 3; from 11 on, at most 5 per row in as few rows as that
+  // takes, spread evenly (11: 4 + 4 + 3, 12: 4 + 4 + 4, 16: 4 x 4). The dashed "next"
   // chip ("Week 3 · keep it going") follows when streak.next is set, beside the
   // rows when there are several. --i orders the beat (row by row, next chip last).
   function streakChips(streak) {
@@ -1229,14 +1228,14 @@
     const unit = String(streak.unit || "Week").trim();
     const next = String(streak.next || "").trim();
     const chips = [];
-    if (done > SO_MAX_GRID) chips.push(["done", `${done} ${unit}s in a row`]);
-    else for (let i = 1; i <= done; i += 1) chips.push(["done", `${unit} ${i}`]);
+    for (let i = 1; i <= done; i += 1) chips.push(["done", `${unit} ${i}`]);
     if (next) chips.push(["next", `${unit} ${done + 1} · ${next}`]);
-    const grid = done > SO_MAX_CHIPS && done <= SO_MAX_GRID;
+    const grid = done > SO_MAX_CHIPS;
     const row = h("div", grid ? "t-so-streak t-so-streak--grid" : "t-so-streak");
     const weeks = grid ? h("div", "t-so-weeks") : null;
     if (weeks) {
-      weeks.style.setProperty("--cols", done === 9 ? 3 : Math.ceil(done / 2)); // 9: a 3x3 square
+      const rows = done === 9 ? 3 : done <= 10 ? 2 : Math.ceil(done / SO_MAX_CHIPS); // 9: a 3x3 square
+      weeks.style.setProperty("--cols", Math.ceil(done / rows));
       row.appendChild(weeks);
     }
     chips.forEach(([kind, label], i) => {
