@@ -26,16 +26,16 @@
     {
       "type": "photo-game",
       "title": "Guess the Baby",
-      "photo": "slides/baby/2026-12-07.jpg",
+      "photo": "slides/baby/2026-12-14.jpg",
       "rules": [
         "Guesses submitted on WhatsApp",
         "One baby per week",
         "Family members are prohibited from winning"
       ],
-      "closes": "Guesses close Fri, Dec 11 · 12:00 PM",
-      "reveal": true,
-      "answer": "John Sr",
-      "winner": "Eric Kearsey",
+      "closes": "Guesses close Fri, Dec 18 · 12:00 PM",
+      "reveal": false,
+      "answer": "",
+      "winner": "",
       "duration": 10
     },
     {
