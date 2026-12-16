@@ -179,53 +179,6 @@
       "duration": 10
     },
     {
-      "title": "Spago's lunch - Widia/Kennametal",
-      "type": "event",
-      "tag": "Courtesy of Widia / Kennametal",
-      "name": "Spago's Lunch",
-      "date": "2026-12-16",
-      "time": "Lunch is on Darko and Sam!",
-      "note": "A big thank you to Darko and Sam from Widia / Kennametal for treating the team.",
-      "end": "2026-12-16T12:00",
-      "duration": 10
-    },
-    {
-      "title": "Thank you - Darko, Sam & Widia/Kennametal",
-      "type": "shoutout",
-      "theme": "orange",
-      "tag": "Widia / Kennametal",
-      "team": "Darko & Sam",
-      "cheer": "Thank you!",
-      "achievement": "Thanks for treating the whole team to *lunch from Spago's*!",
-      "message": "A big thank you to Darko, Sam and everyone at Widia / Kennametal. We appreciate the partnership!",
-      "start": "2026-12-16T12:00",
-      "until": "2026-12-16",
-      "duration": 20
-    },
-    {
-      "title": "Santa In Your Pocket - Dec 4",
-      "type": "event",
-      "tag": "Annual holiday game",
-      "name": "Santa In Your Pocket",
-      "date": "2026-12-04",
-      "time": "Game ends at 3:00 PM",
-      "note": "3 Santas go out Friday morning. Who's hiding one?",
-      "decor": ["snow", "lights"],
-      "duration": 12
-    },
-    {
-      "title": "Santa In Your Pocket - Dec 11",
-      "type": "event",
-      "tag": "Annual holiday game",
-      "name": "Santa In Your Pocket",
-      "date": "2026-12-11",
-      "start": "2026-12-05",
-      "time": "Game ends at 3:00 PM",
-      "note": "3 Santas go out Friday morning. Who's hiding one?",
-      "decor": ["snow", "lights"],
-      "duration": 12
-    },
-    {
       "title": "Santa In Your Pocket - Dec 18",
       "type": "event",
       "tag": "Annual holiday game",
