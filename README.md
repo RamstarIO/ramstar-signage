@@ -194,8 +194,8 @@ If something sensitive is committed by mistake, deleting it is **not** enough. T
 | `src` | ✅ | Path to the image, relative to the site root. |
 | `title` | | Your label. Not shown on screen; used as alt text. |
 | `duration` | | Seconds on screen. Overrides `defaultDuration`. |
-| `start` | | First day to show, `YYYY-MM-DD`, inclusive. |
-| `end` | | Last day to show, `YYYY-MM-DD`, inclusive. |
+| `start` | | First day to show, `YYYY-MM-DD`, inclusive. Or `YYYY-MM-DDTHH:MM` (TV local time, 24-hour) to start at a time of day; TVs pick it up within `refreshMinutes`. |
+| `end` | | Last day to show, `YYYY-MM-DD`, inclusive. Or `YYYY-MM-DDTHH:MM` to stop at a time of day (exclusive: an `end` of `…T12:00` and a `start` of `…T12:00` hand over cleanly). |
 | `enabled` | | `false` hides the slide without deleting it. |
 | `moment` | | Typed slides only: `"sheen"`, `"beat"` or `"none"`. Overrides the slide type's mid-slide moment. See [Ambient motion](#ambient-motion). |
 | `progress` | | `false` hides the progress bar while this slide is on screen (logo slides do this automatically). |
