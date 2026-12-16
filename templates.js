@@ -18,6 +18,10 @@
  *     "location": "Shop floor", "note": "Burgers on us.", "decor": ["snow", "ornaments"] }
  *   (event: "decor" is optional, one name or a list of "snow", "lights", "ornaments" or "none";
  *    unknown names are ignored with a console warning, and no decor leaves the slide unchanged.)
+ *   { "type": "event", "style": "games", "tag": "The 2027 Games", "name": "Ramstar\n*Olympics*", "date": "2027-06-21" }
+ *   (event "style": "games" is the ceremonial look: gold kicker ("tag", default "Save the date"), "\n" breaks
+ *    the name and its *accent* is gold, the date includes the year, and the countdown sits in a laurel
+ *    wreath on a dark panel. Any other "style" (or none) is the standard event slide.)
  *   { "type": "safety", "since": "2026-01-12", "tip": "Gloves on for every cut." }
  *   { "type": "holidays", "holidays": [{ "date": "2026-12-26", "name": "Boxing Day", "observed": "2026-12-28" }],
  *     "shutdowns": [{ "name": "Winter shutdown", "from": "2026-12-24", "to": "2027-01-01", "note": "Office and manufacturing" }] }
@@ -475,12 +479,12 @@
   // Snow sits behind the words: the flakes are split by x between the two
   // panels and each half goes in as the panel's first child (ambient.css
   // stacks it under the panel's text).
-  function splitSnow(snow, main, side) {
+  function splitSnow(snow, main, side, splitX = HD_SPLIT_X) {
     const right = snow.cloneNode(false);
     [...snow.children].forEach((flake) => {
       const left = parseInt(flake.style.left, 10);
-      if (left >= HD_SPLIT_X) {
-        flake.style.left = `${left - HD_SPLIT_X}px`;
+      if (left >= splitX) {
+        flake.style.left = `${left - splitX}px`;
         right.appendChild(flake);
       }
     });
@@ -725,6 +729,93 @@
 
   // ---------- Event countdown ----------
 
+  // "games" style (docs/design/event-games/README.md): a laurel wreath of
+  // pointed leaves, one branch up the left of a circle and its mirror image.
+  // Static SVG built from numbers only. Each leaf carries --k (its pair, from
+  // the bottom) so the leaves grow in pair by pair.
+  const EG_SPLIT_X = 1220; // where the games style's dark panel (700 px) starts
+  let laurelId = 0;
+  function laurelSvg() {
+    const id = `eg-gold-${(laurelId += 1)}`; // two layers can hold a wreath during the crossfade
+    const cx = 300, cy = 300, r = 250, from = 100, to = 245, n = 9, leafW = 20, leafH = 62;
+    const leafD = `M0,0 C${leafW},${-leafH * 0.35} ${leafW * 0.9},${-leafH * 0.8} 0,${-leafH} ` +
+      `C${-leafW * 0.9},${-leafH * 0.8} ${-leafW},${-leafH * 0.35} 0,0Z`;
+    const pt = (a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+    const f = (x) => x.toFixed(1);
+    const leaf = (x, y, rot, sc, k) =>
+      `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${sc.toFixed(2)})">` +
+      `<path class="t-eg-leaf" style="--k:${k}" d="${leafD}" fill="url(#${id})"/></g>`;
+    const [x1, y1] = pt(from), [x2, y2] = pt(to);
+    let branch = `<path d="M${f(x1)},${f(y1)} A${r},${r} 0 0 1 ${f(x2)},${f(y2)}" fill="none" ` +
+      `stroke="url(#${id})" stroke-width="5" stroke-linecap="round"/>`;
+    for (let i = 0; i < n; i += 1) {
+      const a = from + (to - from) * (i + 0.4) / n;
+      const [x, y] = pt(a);
+      const sc = 1 - 0.25 * i / n; // leaves shrink toward the tip
+      [-34, 34].forEach((off) => { branch += leaf(x, y, a + 180 + off, sc, i); });
+    }
+    branch += leaf(x2, y2, to + 180, 0.7, n); // the tip leaf
+    // Small star at the bottom centre, same proportions as the prototype's.
+    const pts = [];
+    for (let i = 0; i < 10; i += 1) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 20 * 0.42 : 20;
+      pts.push(`${f(300 + rr * Math.cos(a))},${f(566 + rr * Math.sin(a))}`);
+    }
+    return `<svg class="t-eg-wreath" viewBox="0 0 600 600" aria-hidden="true">` +
+      `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFE7A3"/>` +
+      `<stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#C8901A"/></linearGradient></defs>` +
+      `<g>${branch}</g><g transform="translate(600 0) scale(-1 1)">${branch}</g>` +
+      `<polygon class="t-eg-leaf" style="--k:0" points="${pts.join(" ")}" fill="url(#${id})"/></svg>`;
+  }
+
+  function renderEventGames(slide) {
+    const anim = sequencer();
+    const day = parseDay(slide.date);
+    const left = day ? daysBetween(today(), day) : null;
+    const root = slideRoot("navy t-slide--event t-event--games", slide, "beat");
+
+    // Star outline watermark behind the left text (a .t-star, so it fades in last and drifts).
+    const mark = h("div", "t-star t-star--eg");
+    mark.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="#F2C14E" stroke-opacity="0.10" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><polygon points="${STAR_POINTS}"/></svg>`;
+
+    const main = h("div", "t-event-main t-eg-main");
+    add(main,
+      anim(h("div", "t-eg-kicker", slide.tag || "Save the date")),
+      anim(withAccent("t-eg-name", slide.name)),
+      anim(h("div", "t-eg-rule")),
+      day ? anim(h("div", "t-eg-date", day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }))) : null,
+      (slide.time || slide.location)
+        ? anim(h("div", "t-eg-where t-muted", [slide.time, slide.location].filter(Boolean).join(" · ")))
+        : null,
+      slide.note ? anim(h("p", "t-body t-body--44 t-muted t-eg-note", slide.note)) : null
+    );
+
+    const side = h("div", "t-event-side t-eg-side");
+    const wreath = h("div", "t-eg-wreath-box");
+    wreath.innerHTML = laurelSvg();
+    const cd = h("div", "t-eg-cd");
+    if (left === 0) {
+      add(cd, hero("div", "t-event-today t-eg-today", "Today"));
+    } else if (left !== null) {
+      add(cd, hero("div", "t-event-n t-eg-n", String(left)), h("div", "t-event-unit t-eg-unit", left === 1 ? "Day to go" : "Days to go"));
+    } else {
+      add(cd, h("div", "t-event-unit t-eg-unit t-eg-save", "Save the date"));
+    }
+    add(side, h("div", "t-eg-hairline"), wreath, anim(cd));
+
+    add(root, mark, main, side, logoBadge("right", "navy"));
+    holidayDecorKinds(slide.decor).forEach((kind) => {
+      if (kind === "snow") {
+        root.classList.add("t-event--snow");
+        splitSnow(holidayDecor(kind), main, side, EG_SPLIT_X);
+      } else {
+        add(root, holidayDecor(kind));
+      }
+    });
+    starLast(root, anim);
+    return root;
+  }
+
   types.event = {
     // Hide automatically after the event day unless an explicit "end" is set.
     isActive(slide) {
@@ -733,6 +824,7 @@
       return today() <= day;
     },
     render(slide) {
+      if (slide.style === "games") return renderEventGames(slide);
       const anim = sequencer();
       const day = parseDay(slide.date);
       const left = day ? daysBetween(today(), day) : null;

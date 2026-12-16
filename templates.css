@@ -393,6 +393,102 @@
   text-transform: uppercase;
 }
 
+/* Event, "games" style (docs/design/event-games/README.md). Everything is scoped
+   to .t-event--games so standard event slides are unchanged. */
+.t-event--games { grid-template-columns: 1220px 700px; }
+.t-event--games .t-eg-main {
+  position: relative;
+  padding: 0;
+  gap: 0;
+  align-items: center;
+  text-align: center;
+}
+.t-star--eg { left: 120px; top: 50px; width: 980px; height: 980px; } /* centred at (610, 540) */
+.t-eg-kicker {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font: 700 32px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #E9B949;
+}
+.t-eg-kicker::before,
+.t-eg-kicker::after { content: ""; width: 70px; height: 2px; background: linear-gradient(90deg, transparent, #E9B949); }
+.t-eg-kicker::after { background: linear-gradient(90deg, #E9B949, transparent); }
+.t-eg-name {
+  margin: 30px 0 0;
+  font: 800 170px/0.9 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  white-space: pre-line;
+}
+/* Gold text: a gradient clipped to the glyphs (static, nothing animates it). */
+.t-event--games .t-eg-name .t-accent,
+.t-eg-n .t-hero-text,
+.t-eg-today .t-hero-text {
+  color: #F2C14E; /* fallback */
+  background: linear-gradient(170deg, #FFE7A3 5%, #F2C14E 50%, #C8901A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.t-eg-rule {
+  width: 560px;
+  height: 3px;
+  margin: 40px 0 36px;
+  background: linear-gradient(90deg, rgba(242, 193, 78, 0), #F2C14E, rgba(242, 193, 78, 0));
+}
+.t-eg-date,
+.t-eg-where { font: 600 52px/1.2 "Barlow", sans-serif; }
+.t-eg-where { margin-top: 14px; }
+.t-eg-note { margin-top: 40px; max-width: 1000px; }
+
+.t-event--games .t-eg-side {
+  background: radial-gradient(ellipse at 50% 42%, #173F7C 0%, #081A38 70%);
+  color: #FFFFFF;
+}
+.t-eg-hairline {
+  position: absolute;
+  left: 0;
+  top: 90px;
+  bottom: 90px;
+  width: 2px;
+  background: linear-gradient(transparent, #C8901A, transparent);
+}
+.t-eg-wreath-box {
+  position: absolute;
+  left: 50px;   /* (700 - 600) / 2 */
+  top: 240px;   /* centred on y 540 */
+  width: 600px;
+  height: 600px;
+}
+.t-eg-wreath { width: 100%; height: 100%; display: block; overflow: visible; }
+.t-eg-cd { position: relative; text-align: center; }
+.t-event--games .t-eg-n { font-size: 230px; letter-spacing: -0.01em; }
+.t-event--games .t-eg-today { font-size: 150px; }
+.t-event--games .t-eg-unit {
+  margin-top: 14px;
+  font: 800 44px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.2em;
+  color: #D6DDEA;
+}
+.t-event--games .t-eg-save { margin-top: 0; }
+
+/* Wreath: leaves grow in pair by pair from the bottom (--k, set in templates.js). */
+.t-eg-leaf { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.layer.is-visible .t-eg-leaf {
+  animation: eg-leaf 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(600ms + var(--k, 0) * 60ms);
+}
+@keyframes eg-leaf {
+  from { opacity: 0; transform: scale(0.3); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer.is-visible .t-eg-leaf { animation: none; opacity: 1; }
+}
+
 /* Safety */
 .t-safety-counter { display: flex; align-items: flex-end; gap: 48px; margin-top: 12px; }
 .t-safety-number {
