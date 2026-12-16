@@ -203,6 +203,9 @@
 .stage.amb-beat .m-beat .t-event-n,
 .stage.amb-beat .m-beat .t-event-unit,
 .stage.amb-beat .m-beat .t-event-today { z-index: 1; }
+/* Games style: gold rings on the dark panel, centred on the wreath. */
+.stage.amb-beat .m-beat.t-event--games .t-event-side::before,
+.stage.amb-beat .m-beat.t-event--games .t-event-side::after { top: 50%; border-color: #F2C14E; }
 @keyframes beat-ripple {
   0%   { transform: scale(0.55); opacity: 0; }
   15%  { opacity: 0.55; }

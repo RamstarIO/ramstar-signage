@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Event "games" style - design reference</title>
+<!-- Approved: open with ?v=a&deco=star. Options b, c and deco=row were not chosen. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{--navy:#0E2A56;--deep:#081A38;--card:#163A72;--line:#3B5C93;--orange:#F7941D;--mist:#D6DDEA;--steel:#AFC0DA;
+  --g1:#FFE7A3;--g2:#F2C14E;--g3:#C8901A;--gold:#E9B949}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--navy)}
+.s{position:relative;width:1920px;height:1080px;background:var(--navy);color:#fff;font-family:Barlow,sans-serif;overflow:hidden}
+.goldtxt{background:linear-gradient(170deg,var(--g1) 5%,var(--g2) 50%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.main{position:absolute;left:120px;top:0;bottom:0;width:1060px;display:flex;flex-direction:column;justify-content:center}
+.kicker{font:700 32px/1 "Barlow Condensed";letter-spacing:.32em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:22px}
+.kicker::before,.kicker::after{content:"";height:2px;width:70px;background:linear-gradient(90deg,transparent,var(--gold))}
+.kicker::after{background:linear-gradient(90deg,var(--gold),transparent)}
+h1{font:800 150px/0.9 "Barlow Condensed";text-transform:uppercase;letter-spacing:.01em;margin-top:30px}
+h1 .l2{display:block}
+.rule{height:3px;width:520px;margin:38px 0 34px;background:linear-gradient(90deg,var(--g2),rgba(242,193,78,0))}
+.when{font:600 46px/1.2 Barlow}
+.where{font:500 40px/1.3 Barlow;color:var(--mist);margin-top:10px}
+.note{font:400 34px/1.4 Barlow;color:var(--steel);margin-top:30px;max-width:900px}
+.logo{position:absolute;right:80px;bottom:50px;width:220px}
+.badge{position:absolute;right:96px;bottom:80px;background:#fff;border-radius:12px;padding:18px 22px}
+.badge img{width:250px;display:block}
+.cd{text-align:center}
+.cd .n{font:800 300px/0.85 "Barlow Condensed";letter-spacing:-.01em}
+.cd .u{font:800 54px/1 "Barlow Condensed";letter-spacing:.2em;text-transform:uppercase;margin-top:14px}
+/* motion */
+.in{animation:rise .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.2s + var(--d,0)*.15s)}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes leaf{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes sheen{from{transform:translateX(-120%) skewX(-15deg)}to{transform:translateX(320%) skewX(-15deg)}}
+@keyframes swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes flick{0%{transform:scale(1,1)}50%{transform:scale(.96,1.05)}100%{transform:scale(1.03,.97)}}
+@keyframes glow{from{opacity:.55}to{opacity:.95}}
+.still *{animation-delay:-30s!important;animation-play-state:paused!important}
+
+/* ---------- A: Laurel ---------- */
+.a .side{position:absolute;right:0;top:0;width:700px;height:1080px;background:radial-gradient(ellipse at 50% 42%,#173F7C 0%,var(--deep) 70%)}
+.a .side::before{content:"";position:absolute;left:0;top:90px;bottom:90px;width:2px;background:linear-gradient(transparent,var(--g3),transparent)}
+.a .wreath{position:absolute;left:50%;top:540px;width:600px;height:600px;transform:translate(-50%,-50%)}
+.a .wreath .lf{transform-box:fill-box;transform-origin:center;animation:leaf .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.6s + var(--k)*.06s)}
+.a .cd{position:absolute;left:0;right:0;top:410px}
+.a .cd .n{font-size:230px}
+.a .cd .u{font-size:44px;color:var(--mist)}
+
+/* A layout: centred in the left two-thirds */
+.a .main{left:0;width:1220px;align-items:center;text-align:center}
+.a .kicker{justify-content:center}
+.a .rule{margin:40px auto 36px;width:560px;background:linear-gradient(90deg,rgba(242,193,78,0),var(--g2),rgba(242,193,78,0))}
+.a h1{font-size:170px}
+.a .when{font-size:52px}
+.a .track{position:absolute;left:0;top:0;width:1280px;height:1080px}
+.a .stars{display:flex;gap:26px;justify-content:center;margin-bottom:34px}
+.a .bigstar{position:absolute;left:610px;top:540px;width:980px;transform:translate(-50%,-50%)}
+/* ---------- B: Medals ---------- */
+.b .side{position:absolute;right:0;top:0;width:640px;height:1080px;background:var(--orange)}
+.b .medal{position:absolute;top:0;transform-origin:50% 0;animation:swing 4.4s ease-in-out infinite alternate;animation-delay:calc(var(--k)*-1.3s)}
+.b .cd{position:absolute;left:1280px;right:0;top:560px}
+.b .cd .n{color:var(--navy);font-size:240px}
+.b .cd .u{color:var(--navy);font-size:46px}
+.b h1 .l2{color:var(--orange)}
+
+/* ---------- C: Torch ---------- */
+.c{background:radial-gradient(ellipse at 76% 45%,#18457F 0%,var(--navy) 38%,#06142C 100%)}
+.c .torch{position:absolute;left:1340px;top:110px;width:420px;height:720px}
+.c .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+.c .flame.f2{animation-duration:1.1s;animation-delay:-.4s}
+.c .halo{animation:glow 2.2s ease-in-out infinite alternate}
+.c .bar{display:inline-flex;align-items:baseline;gap:20px;margin-top:40px;padding:16px 34px 14px;border:2px solid var(--g3);border-radius:8px;background:rgba(8,26,56,.6)}
+.c .bar b{font:800 92px/0.9 "Barlow Condensed"}
+.c .bar span{font:800 40px/1 "Barlow Condensed";letter-spacing:.18em;text-transform:uppercase}
+.c .main{width:1150px}
+</style></head><body>
+<div id="s" class="s"></div>
+<script>
+const q=new URLSearchParams(location.search), v=q.get("v")||"a";
+if(q.get("still")) document.body.classList.add("still");
+const s=document.getElementById("s"); s.classList.add(v);
+const DAYS=187;
+
+// a laurel wreath: one branch of pointed leaves up the left of a circle, mirrored for the right
+function laurel(cx,cy,r,from,to,n,leafW,leafH){
+  const leafD=`M0,0 C${leafW},${-leafH*0.35} ${leafW*0.9},${-leafH*0.8} 0,${-leafH} C${-leafW*0.9},${-leafH*0.8} ${-leafW},${-leafH*0.35} 0,0Z`;
+  const pt=a=>[cx+r*Math.cos(a*Math.PI/180), cy+r*Math.sin(a*Math.PI/180)];
+  let br="";
+  const [x1,y1]=pt(from),[x2,y2]=pt(to);
+  br+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="url(#gd)" stroke-width="5" stroke-linecap="round"/>`;
+  for(let i=0;i<n;i++){
+    const a=from+(to-from)*(i+0.4)/n, [x,y]=pt(a), dir=a+90, sc=1-0.25*i/n;   // leaves shrink toward the tip
+    for(const off of [-34,34]){
+      br+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir+90+off).toFixed(1)}) scale(${sc.toFixed(2)})"><path class="lf" style="--k:${i}" d="${leafD}" fill="url(#gd)"/></g>`;
+    }
+  }
+  const [tx,ty]=pt(to);
+  br+=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(to+180).toFixed(1)}) scale(.7)"><path class="lf" style="--k:${n}" d="${leafD}" fill="url(#gd)"/></g>`;
+  return `<g>${br}</g><g transform="translate(${2*cx} 0) scale(-1 1)">${br}</g>`;
+}
+const GOLD=`<defs><linearGradient id="gd" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".5" stop-color="#F2C14E"/><stop offset="1" stop-color="#C8901A"/></linearGradient>
+<linearGradient id="sv" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#D4D9E2"/><stop offset="1" stop-color="#8E97A6"/></linearGradient>
+<linearGradient id="bz" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#F6C9A0"/><stop offset=".5" stop-color="#C98552"/><stop offset="1" stop-color="#8A4F25"/></linearGradient></defs>`;
+const STAR=(cx,cy,r,fill)=>{let p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(" ")}" fill="${fill}"/>`};
+
+const deco=q.get("deco")||"";
+const left=(kicker,l2cls)=>`<div class="main">
+  ${v==="a"&&deco==="row"?`<div class="stars in" style="--d:0">${[44,52,62,52,44].map(r=>`<svg width="${r*2}" height="${r*2}" viewBox="0 0 ${r*2} ${r*2}">${GOLD}${STAR(r,r*1.06,r,'url(#gd)')}</svg>`).join('')}</div>`:""}
+  <div class="kicker in" style="--d:0">${kicker}</div>
+  <h1 class="in" style="--d:1">Ramstar<span class="l2 ${l2cls}">Olympics</span></h1>
+  <div class="rule in" style="--d:2"></div>
+  <div class="when in" style="--d:3">Monday, June 21, 2027</div>
+  ${v==="a"?"":`<div class="where in" style="--d:3">10:00 AM · Lunch Room</div>
+  <div class="note in" style="--d:4">Meet with your team ahead of time.</div>`}
+  ${v==="c"?`<div class="in" style="--d:5"><div class="bar"><b class="goldtxt">${DAYS}</b><span>Days to go</span></div></div>`:""}
+</div>`;
+
+if(v==="a"){
+  s.innerHTML=`${deco==="star"?`<svg class="bigstar" viewBox="0 0 100 100"><polygon points="50,3 61,38 98,38 68,60 79,95 50,73 21,95 32,60 2,38 39,38" fill="none" stroke="#F2C14E" stroke-opacity=".10" stroke-width="1.2" stroke-linejoin="round"/></svg>`:""}${left("The 2027 Games","goldtxt")}
+  <div class="side"><svg class="wreath" viewBox="0 0 600 600">${GOLD}${laurel(300,300,250,100,245,9,20,62)}
+    ${STAR(300,566,20,"url(#gd)")}</svg>
+    <div class="cd in" style="--d:3"><div class="n goldtxt">${DAYS}</div><div class="u">Days to go</div></div></div>
+  <img class="logo" src="../../../assets/ramstar-logo-reverse.png">`;
+}
+if(v==="b"){
+  const medal=(x,len,grad,ribbon,k,label)=>`<svg class="medal" style="left:${x-80}px;--k:${k}" width="160" height="${len+170}" viewBox="0 0 160 ${len+170}">${GOLD}
+    <path d="M40,0 L80,${len} L120,0 Z" fill="${ribbon}"/><path d="M58,0 L80,${len} L102,0 Z" fill="#fff" opacity=".9"/>
+    <circle cx="80" cy="${len+80}" r="76" fill="url(#${grad})"/><circle cx="80" cy="${len+80}" r="60" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
+    ${STAR(80,len+80,34,"rgba(255,255,255,.55)")}<text x="80" y="${len+142}" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="20" fill="rgba(0,0,0,.35)" letter-spacing="3">${label}</text></svg>`;
+  s.innerHTML=`${left("The 2027 Games","")}
+  <div class="side"></div>
+  ${medal(1430,170,"sv","#0E2A56",1,"2ND")}${medal(1600,250,"gd","#0E2A56",0,"1ST")}${medal(1770,120,"bz","#0E2A56",2,"3RD")}
+  <div class="cd in" style="--d:3"><div class="n">${DAYS}</div><div class="u">Days to go</div></div>
+  <div class="badge"><img src="../../../assets/ramstar-logo.png"></div>`;
+}
+if(v==="c"){
+  s.innerHTML=`${left("Let the games begin","goldtxt")}
+  <svg class="torch" viewBox="0 0 420 720">${GOLD}
+    <defs><radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFB347" stop-opacity=".55"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
+    <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F7941D"/><stop offset=".6" stop-color="#FFB347"/><stop offset="1" stop-color="#FFE7A3"/></linearGradient></defs>
+    <circle class="halo" cx="210" cy="190" r="200" fill="url(#halo)"/>
+    <path class="flame" d="M210,30 C260,95 300,140 290,205 C282,258 248,290 210,292 C172,290 138,258 130,205 C120,140 165,110 185,60 C192,100 205,115 210,30Z" fill="url(#fl)"/>
+    <path class="flame f2" d="M212,120 C240,160 256,190 250,225 C245,256 230,272 210,274 C190,272 175,256 172,226 C168,195 190,175 200,140 C204,165 210,170 212,120Z" fill="#FFF2C8"/>
+    <path d="M120,292 L300,292 L282,340 L138,340 Z" fill="url(#gd)"/>
+    <rect x="120" y="282" width="180" height="16" rx="6" fill="#FFE7A3"/>
+    <path d="M150,340 L270,340 L236,640 L184,640 Z" fill="url(#gd)"/>
+    <path d="M150,340 L270,340 L262,410 L158,410 Z" fill="rgba(0,0,0,.12)"/>
+    ${STAR(210,375,22,"#0E2A56")}
+    <rect x="176" y="636" width="68" height="22" rx="8" fill="#C8901A"/>
+  </svg>
+  <img class="logo" src="../../../assets/ramstar-logo-reverse.png">`;
+}
+</script></body></html>
