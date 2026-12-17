@@ -179,6 +179,18 @@
       "duration": 10
     },
     {
+      "title": "Christmas pajama day",
+      "type": "event",
+      "tag": "Dress code: cozy",
+      "name": "Christmas Pajama Day",
+      "art": "slides/pj/ugly-sweater.svg",
+      "date": "2026-12-23",
+      "time": "Wear your coziest PJs to work!",
+      "note": "Ugly, plaid or matching sets all welcome.",
+      "decor": ["snow", "lights"],
+      "duration": 10
+    },
+    {
       "title": "Santa In Your Pocket - Dec 18",
       "type": "event",
       "tag": "Annual holiday game",
