@@ -365,6 +365,9 @@
   justify-content: center; /* centred with the countdown panel */
   gap: 40px;
 }
+.t-event-head { display: flex; align-items: center; gap: 48px; }
+.t-event-head .t-title { flex: 0 1 auto; }
+.t-event-art { flex: 0 0 auto; width: 340px; height: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
 .t-event-when { display: flex; flex-direction: column; gap: 14px; font-size: 52px; font-weight: 600; }
 .t-event-side {
   position: relative;

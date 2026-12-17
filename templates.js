@@ -15,8 +15,9 @@
  *   { "type": "value", "index": "1 of 5", "name": "We Partner", "label": "What it looks like here",
  *     "examples": ["...", "..."] }
  *   { "type": "event", "name": "Fall BBQ", "date": "2026-10-17", "time": "12:00 PM",
- *     "location": "Shop floor", "note": "Burgers on us.", "decor": ["snow", "ornaments"] }
- *   (event: "decor" is optional, one name or a list of "snow", "lights", "ornaments" or "none";
+ *     "location": "Shop floor", "note": "Burgers on us.", "decor": ["snow", "ornaments"], "art": "slides/bbq/grill.svg" }
+ *   (event: "art" is an optional image shown right of the title (340 px wide); it is preloaded, and if it
+ *    fails to load the slide shows without it. "decor" is optional, one name or a list of "snow", "lights", "ornaments" or "none";
  *    unknown names are ignored with a console warning, and no decor leaves the slide unchanged.)
  *   { "type": "event", "style": "games", "tag": "The 2027 Games", "name": "Ramstar\n*Olympics*", "date": "2027-06-21" }
  *   (event "style": "games" is the ceremonial look: gold kicker ("tag", default "Save the date"), "\n" breaks
@@ -816,6 +817,17 @@
     return root;
   }
 
+  // Title, with an optional graphic beside it ("art": "slides/....svg").
+  // load() preloads the art; if it failed, the title shows alone.
+  function eventHead(slide, anim, data) {
+    const title = h("h1", "t-title t-title--150", slide.name);
+    if (!slide.art || (data && data.artFailed)) return anim(title);
+    const img = h("img", "t-event-art");
+    img.src = slide.art;
+    img.alt = "";
+    return add(h("div", "t-event-head"), anim(title), anim(img));
+  }
+
   types.event = {
     // Hide automatically after the event day unless an explicit "end" is set.
     isActive(slide) {
@@ -823,7 +835,18 @@
       if (!day || slide.end) return true;
       return today() <= day;
     },
-    render(slide) {
+    // Preload the art so it never pops in late; a broken image drops only the art, not the slide.
+    load(slide) {
+      if (!slide.art || slide.style === "games") return null;
+      return preload(slide.art).then(
+        () => null,
+        (err) => {
+          console.warn(`event "${slide.title || slide.name}": ${err.message}; showing it without art`);
+          return { artFailed: true };
+        }
+      );
+    },
+    render(slide, data) {
       if (slide.style === "games") return renderEventGames(slide);
       const anim = sequencer();
       const day = parseDay(slide.date);
@@ -840,7 +863,7 @@
       );
       add(main,
         anim(tag(slide.tag || "Coming Up")),
-        anim(h("h1", "t-title t-title--150", slide.name)),
+        eventHead(slide, anim, data),
         anim(when),
         slide.note ? anim(h("p", "t-body t-body--44 t-muted", slide.note)) : null
       );

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 380" width="800" height="760">
+  <defs>
+    <clipPath id="body"><path d="M120,40 L160,28 Q200,52 240,28 L280,40 L356,96 L392,300 L338,312 L304,196 L304,350 L96,350 L96,196 L62,312 L8,300 L44,96 Z"/></clipPath>
+    <pattern id="knit" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0,0 L6,8 L12,0" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="2"/>
+    </pattern>
+    <g id="flake" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+      <line x1="0" y1="-11" x2="0" y2="11"/><line x1="-9.5" y1="-5.5" x2="9.5" y2="5.5"/><line x1="-9.5" y1="5.5" x2="9.5" y2="-5.5"/>
+    </g>
+  </defs>
+  <!-- soft shadow -->
+  <ellipse cx="200" cy="362" rx="150" ry="12" fill="#000" opacity=".25"/>
+  <g clip-path="url(#body)">
+    <rect x="0" y="0" width="400" height="380" fill="#C8202F"/>
+    <!-- zigzag bands -->
+    <rect x="0" y="92" width="400" height="34" fill="#1E7A46"/>
+    <path d="M0,92 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0,126 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12 l12,-12 l12,12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="0" y="270" width="400" height="26" fill="#1E7A46"/>
+    <g fill="#FFFFFF"><circle cx="110" cy="283" r="5"/><circle cx="140" cy="283" r="5"/><circle cx="170" cy="283" r="5"/><circle cx="200" cy="283" r="5"/><circle cx="230" cy="283" r="5"/><circle cx="260" cy="283" r="5"/><circle cx="290" cy="283" r="5"/></g>
+    <!-- tree in the middle -->
+    <path d="M200,140 L238,196 L218,196 L250,240 L150,240 L182,196 L162,196 Z" fill="#1E7A46" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="192" y="240" width="16" height="16" fill="#7A4A21"/>
+    <path d="M200,126 l5,10 l11,1.5 l-8,7.5 l2,11 l-10,-5.5 l-10,5.5 l2,-11 l-8,-7.5 l11,-1.5 Z" fill="#F7C948"/>
+    <g fill="#F7C948"><circle cx="186" cy="214" r="5"/><circle cx="214" cy="226" r="5"/></g>
+    <g fill="#FFFFFF"><circle cx="208" cy="180" r="4.5"/><circle cx="178" cy="232" r="4.5"/></g>
+    <!-- snowflakes -->
+    <use href="#flake" x="128" y="170"/><use href="#flake" x="272" y="170"/>
+    <use href="#flake" x="128" y="230"/><use href="#flake" x="272" y="230"/>
+    <use href="#flake" x="58" y="170"/><use href="#flake" x="342" y="170"/><use href="#flake" x="44" y="236"/><use href="#flake" x="356" y="236"/>
+    <rect x="0" y="0" width="400" height="380" fill="url(#knit)"/>
+  </g>
+  <!-- ribbed cuffs, hem and collar -->
+  <g fill="#1E7A46" stroke="#FFFFFF" stroke-width="3">
+    <path d="M12,276 L66,288 L62,314 L8,302 Z"/>
+    <path d="M388,276 L334,288 L338,314 L392,302 Z"/>
+    <rect x="96" y="326" width="208" height="26" rx="4"/>
+    <path d="M160,28 Q200,52 240,28 L246,40 Q200,70 154,40 Z"/>
+  </g>
+  <g stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2">
+    <line x1="116" y1="328" x2="116" y2="350"/><line x1="136" y1="328" x2="136" y2="350"/><line x1="156" y1="328" x2="156" y2="350"/><line x1="176" y1="328" x2="176" y2="350"/><line x1="196" y1="328" x2="196" y2="350"/><line x1="216" y1="328" x2="216" y2="350"/><line x1="236" y1="328" x2="236" y2="350"/><line x1="256" y1="328" x2="256" y2="350"/><line x1="276" y1="328" x2="276" y2="350"/>
+  </g>
+  <!-- outline -->
+  <path d="M120,40 L160,28 Q200,52 240,28 L280,40 L356,96 L392,300 L338,312 L304,196 L304,350 L96,350 L96,196 L62,312 L8,300 L44,96 Z" fill="none" stroke="#7E0F1A" stroke-width="4" stroke-linejoin="round"/>
+</svg>
