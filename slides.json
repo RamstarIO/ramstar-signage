@@ -286,6 +286,18 @@
         "We have a relaxed and positive environment"
       ],
       "duration": 10
+    },
+    {
+      "title": "Core values spotlight - Ben Stamatovski",
+      "type": "spotlight",
+      "name": "Ben Stamatovski",
+      "thanks": "Thank you for living our values.",
+      "story": "Volunteered to count the machines at *Novy* and *NASG* to help out Jamie.",
+      "values": [
+        { "name": "We Help", "line": "We go above and beyond for customers and colleagues." },
+        { "name": "We Partner", "line": "We work together to solve problems." }
+      ],
+      "duration": 60
     }
   ]
 }

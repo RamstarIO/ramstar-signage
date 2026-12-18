@@ -9,8 +9,12 @@
  *   { "type": "birthdays", "month": "October", "decor": "balloons", "people": [{ "day": "Sat 3", "name": "Jane Doe" }] }
  *   { "type": "anniversaries", "month": "October", "people": [{ "day": "Mon 5", "name": "Pat Example", "years": 12 }] }
  *   ("title" is only your label in slides.json; use "headline" to change a heading.)
- *   { "type": "spotlight", "kind": "Customer", "name": "Acme Fab", "since": "2012",
- *     "blurb": "Laser-cut brackets every week.", "logo": "slides/logos/acme.png" }
+ *   { "type": "spotlight", "name": "Pat Example", "thanks": "Thank you for living our values.",
+ *     "story": "Stayed late to help *the night shift*.", "duration": 60,
+ *     "values": [{ "name": "We Help", "line": "We go above and beyond for customers and colleagues." }] }
+ *   (spotlight: the Core Values Spotlight, gold. "name" and 1-3 "values" (each "name" + "line") are required;
+ *    each scene takes half of "duration"; the story's *accent* is gold; "kicker" defaults to
+ *    "Core Values Spotlight"; "border": "static" stops the sweeping light round the frame for slow TVs.)
  *   { "type": "milestone", "number": "100,000", "label": "Cuts completed", "note": "This year. Thank you, team." }
  *   { "type": "value", "index": "1 of 5", "name": "We Partner", "label": "What it looks like here",
  *     "examples": ["...", "..."] }
@@ -563,37 +567,135 @@
     }
   };
 
-  // ---------- Customer / Supplier spotlight ----------
+  // ---------- Core Values Spotlight (docs/design/spotlight/README.md) ----------
+  // One employee, two scenes that each take half the slide: the reveal (gold
+  // name, value badges) and the story (what they did, a card per value that is
+  // "earned" in turn). A gold frame with a light sweeping round it stays on
+  // for the whole slide; "border": "static" stops the sweep for slow TVs.
+  // Every timed part carries --at, its start in seconds within its scene;
+  // scene 2 adds --half, which templates.css works out from the player's
+  // --slide-dur, so the halves always follow the slide's real duration.
+
+  const SPOT_NAME_SIZES = [200, 180, 160, 140];
+  const SPOT_NAME_MAX_W = 1640;
+  const SPOT_STORY_SIZES = [92, 80, 72, 64];
+  const SPOT_LOGO_CLEAR = 24; // px kept between the cards and the corner logo
+
+  function spotlightValues(slide) {
+    const list = (Array.isArray(slide.values) ? slide.values : [])
+      .filter((v) => v && String(v.name || "").trim());
+    if (list.length > 3) console.warn(`spotlight: ${list.length} values given, showing the first 3`);
+    return list.slice(0, 3);
+  }
+
+  function spotTimed(node, seconds, scene2) {
+    node.style.setProperty("--at", scene2 ? `calc(var(--half) + ${seconds}s)` : `${seconds}s`);
+    return node;
+  }
+
+  function spotKicker(className, ...parts) {
+    const node = h("div", `t-spot-kicker ${className}`);
+    parts.forEach((p) => node.appendChild(typeof p === "string" ? document.createTextNode(p) : p));
+    return node;
+  }
+
+  // Name: 200 -> 180 -> 160 -> 140 px while wider than 1640 px (past 140 it may wrap).
+  // Story: 92 -> 80 -> 72 -> 64 px while the cards would reach the corner logo.
+  // Measured once in the hidden 1920x1080 box, like the value slide.
+  function fitSpotlight(root, parts) {
+    const probe = h("div", "t-measure");
+    probe.appendChild(root);
+    document.body.appendChild(probe);
+    const name = parts.name;
+    for (let i = 1; i < SPOT_NAME_SIZES.length && name.scrollWidth > SPOT_NAME_MAX_W; i += 1) {
+      name.style.fontSize = `${SPOT_NAME_SIZES[i]}px`;
+    }
+    if (name.scrollWidth > SPOT_NAME_MAX_W) name.classList.add("t-spot-name--wrap");
+    const logoTop = () => parts.logo.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    const cardsBottom = () => {
+      const r = parts.cards.getBoundingClientRect();
+      return r.bottom - root.getBoundingClientRect().top;
+    };
+    for (let i = 1; i < SPOT_STORY_SIZES.length && cardsBottom() > logoTop() - SPOT_LOGO_CLEAR; i += 1) {
+      parts.story.style.fontSize = `${SPOT_STORY_SIZES[i]}px`;
+    }
+    probe.remove();
+    root.remove();
+  }
 
   types.spotlight = {
+    // Waits for the fonts so the fit rules measure real text; skips the slide
+    // without a name or a value.
     load(slide) {
-      return slide.logo ? preload(slide.logo) : null;
+      if (!String(slide.name || "").trim()) return Promise.reject(new Error("spotlight: no name"));
+      if (!spotlightValues(slide).length) return Promise.reject(new Error("spotlight: no values"));
+      if (!document.fonts || !document.fonts.load) return null;
+      return Promise.all([
+        document.fonts.load(`800 ${SPOT_NAME_SIZES[0]}px "Barlow Condensed"`),
+        document.fonts.load(`700 ${SPOT_STORY_SIZES[0]}px "Barlow"`),
+        document.fonts.load(`500 48px "Barlow"`)
+      ]).then(() => null, () => null); // no fonts (offline): show the slide anyway
     },
     render(slide) {
-      const anim = sequencer();
-      const root = slideRoot("light t-slide--split", slide, "sheen");
-      const left = h("div", "t-spot-left");
-      add(left, star("t-star--spotlight", "#194B98"));
-      const box = anim(h("div", "t-spot-logo"));
-      if (slide.logo) {
-        const img = h("img");
-        img.src = slide.logo;
-        img.alt = slide.name || "";
-        box.appendChild(img);
-      } else {
-        box.appendChild(h("span", "t-spot-logo-text", slide.name || ""));
-      }
-      add(left, box);
+      const name = String(slide.name || "").trim();
+      const values = spotlightValues(slide);
+      const root = slideRoot("navy t-spot", slide, "none");
+      if (slide.border === "static") root.classList.add("t-spot--static");
 
-      const right = h("div", "t-spot-right");
-      add(right,
-        anim(tag(slide.tag || `${slide.kind || "Customer"} Spotlight`)),
-        anim(hero("h1", "t-title t-title--128", slide.name)),
-        slide.since ? anim(h("div", "t-kicker", `Partners since ${slide.since}`)) : null,
-        slide.blurb ? anim(h("p", "t-body t-body--50", slide.blurb)) : null
+      const bgStar = h("div", "t-spot-star");
+      bgStar.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="#F2C14E" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><polygon points="${STAR_POINTS}"/></svg>`;
+
+      // Scene 1: the reveal
+      const s1 = h("div", "t-spot-scene t-spot-s1");
+      const nameNode = spotTimed(h("div", "t-spot-name t-spot-up t-spot-gold", name), 2.2);
+      const badges = h("div", "t-spot-badges");
+      values.forEach((v, i) => {
+        const badge = spotTimed(h("div", "t-spot-badge t-spot-up"), 4.6 + 0.6 * i);
+        add(badge, h("span", "t-spot-badge-star", "★"), h("span", null, String(v.name)));
+        badges.appendChild(badge);
+      });
+      add(s1,
+        h("div", "t-spot-rays"),
+        spotTimed(spotKicker("t-spot-kicker--s1 t-spot-up", slide.kicker || "Core Values Spotlight"), 1.2),
+        nameNode,
+        spotTimed(h("div", "t-spot-thanks t-spot-up", slide.thanks || "Thank you for living our values."), 3.4),
+        badges
       );
-      add(root, left, right, logoBadge("right", "light"));
-      starLast(root, anim);
+
+      // Scene 2: the story
+      const s2 = h("div", "t-spot-scene t-spot-s2");
+      const story = spotTimed(withAccent("t-spot-story t-spot-up", slide.story, "p"), 1.8, true);
+      const cards = h("div", `t-spot-cards t-spot-cards--${values.length}`);
+      values.forEach((v, i) => {
+        const card = spotTimed(h("div", "t-spot-card t-spot-up"), 3.6 + 0.5 * i, true);
+        const earnedAt = 5.6 + 2.2 * i;
+        const check = spotTimed(h("div", "t-spot-check", "✓"), earnedAt, true);
+        check.setAttribute("aria-hidden", "true");
+        add(card,
+          spotTimed(h("div", "t-spot-glow"), earnedAt, true),
+          check,
+          h("div", "t-spot-card-name", String(v.name)),
+          v.line ? h("div", "t-spot-card-line", String(v.line)) : null
+        );
+        cards.appendChild(card);
+      });
+      add(s2,
+        spotTimed(spotKicker("t-spot-kicker--s2 t-spot-up", "Why ", h("b", null, name), " is on the screen"), 1.0, true),
+        slide.story ? story : null,
+        cards
+      );
+
+      // The frame: a ring masked to its border, with the sweep rotating inside it.
+      const frame = h("div", "t-spot-frame");
+      add(frame, add(h("div", "t-spot-ring"), h("div", "t-spot-sweep")));
+
+      const logo = logoBadge("right", "navy");
+      const logoImg = logo.querySelector("img");
+      logoImg.width = 1600; // the logo's real size, so the fit rules see its box before it loads
+      logoImg.height = 635;
+
+      add(root, bgStar, s1, s2, frame, logo);
+      fitSpotlight(root, { name: nameNode, story, cards, logo });
       return root;
     }
   };

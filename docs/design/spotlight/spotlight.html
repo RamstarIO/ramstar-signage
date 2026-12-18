@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Spotlight slide - design reference</title>
+<!-- Approved: default view (border "sweep", 12 s per lap). ?t=SECONDS freezes the timeline. ?b=edge shows the rejected straight-strip border; "bulbs" was not chosen. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{--navy:#0E2A56;--deep:#071733;--card:#163A72;--line:#3B5C93;--orange:#F7941D;--mist:#D6DDEA;--steel:#AFC0DA;--slate:#8EA3C6;
+  --g1:#FFE7A3;--g2:#F2C14E;--g3:#C8901A;--gold:#E9B949}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--deep)}
+.s{position:relative;width:1920px;height:1080px;color:#fff;font-family:Barlow,sans-serif;overflow:hidden;
+  background:radial-gradient(ellipse 1100px 800px at 50% 38%,#1A4785 0%,var(--navy) 45%,var(--deep) 100%)}
+.goldtxt{background:linear-gradient(170deg,var(--g1) 5%,var(--g2) 50%,var(--g3) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.kicker{font:700 34px/1 "Barlow Condensed";letter-spacing:.32em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:24px}
+.kicker::before,.kicker::after{content:"";height:2px;width:90px;background:linear-gradient(90deg,transparent,var(--gold))}
+.kicker::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.logo{position:absolute;right:80px;bottom:50px;width:220px}
+.star{position:absolute;left:50%;top:44%;width:1250px;transform:translate(-50%,-50%);opacity:.07}
+/* light rays behind the name in scene 1 */
+.rays{position:absolute;left:50%;top:40%;width:2400px;height:2400px;transform:translate(-50%,-50%);opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,231,163,.10) 0deg 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0%,transparent 55%);mask:radial-gradient(circle,#000 0%,transparent 55%)}
+.scene{position:absolute;inset:0;opacity:0}
+
+/* ---- scene 1: the reveal (0-9s) ---- */
+.s1{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.s1 .name{font:800 200px/0.9 "Barlow Condensed";text-transform:uppercase;letter-spacing:.01em;margin-top:40px}
+.s1 .line{font:500 48px/1.3 Barlow;color:var(--mist);margin-top:34px}
+.chips{display:flex;gap:28px;justify-content:center;margin-top:56px}
+.chip{display:flex;align-items:center;gap:16px;padding:18px 34px 16px;border:3px solid var(--g2);border-radius:999px;background:rgba(7,23,51,.55);
+  font:800 46px/1 "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase}
+.chip i{font-style:normal;color:var(--g2);font-size:36px}
+
+/* ---- scene 2: the story (9-21s) ---- */
+.s2{padding:0 120px 70px;display:flex;flex-direction:column;justify-content:center}
+.s2 .who{font:700 38px/1 "Barlow Condensed";letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.s2 .who b{color:#fff;font-weight:800}
+.s2 .story{font:700 92px/1.1 Barlow;margin-top:30px;max-width:1640px}
+.s2 .story em{font-style:normal;color:var(--g2)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:70px;width:1680px}
+.vc{position:relative;border-radius:18px;background:var(--card);border:3px solid var(--line);padding:44px 50px 46px;overflow:hidden}
+.vc .gl{position:absolute;inset:-3px;border-radius:18px;border:3px solid var(--g2);opacity:0;box-shadow:0 0 40px rgba(242,193,78,.35) inset}
+.vc .v{font:800 80px/1 "Barlow Condensed";letter-spacing:.06em;text-transform:uppercase}
+.vc .q{font:500 44px/1.35 Barlow;color:var(--mist);margin-top:20px;max-width:640px}
+.vc .ck{position:absolute;right:44px;top:42px;width:80px;height:80px;border-radius:50%;background:linear-gradient(160deg,var(--g1),var(--g2) 50%,var(--g3));
+  color:var(--navy);font:800 50px/80px "Barlow Condensed";text-align:center;opacity:0}
+
+/* ---- scene 3: the invitation (21-30s) ---- */
+.s3{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:60px}
+.s3 .big{font:800 150px/0.95 "Barlow Condensed";text-transform:uppercase;margin-top:36px}
+.s3 .sub{font:500 46px/1.35 Barlow;color:var(--mist);margin-top:34px;max-width:1300px}
+.s3 .thanks{margin-top:56px;font:700 40px/1 "Barlow Condensed";letter-spacing:.2em;text-transform:uppercase;color:var(--steel)}
+.s3 .thanks b{color:#fff}
+
+/* ---- border A: a light sweeping round the frame ---- */
+.frame{position:absolute;inset:0;pointer-events:none;z-index:5}
+.sweep{position:absolute;inset:16px;will-change:transform;border-radius:24px;padding:11px;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.sweep::before{content:"";position:absolute;left:50%;top:50%;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;
+  background:conic-gradient(from 0deg,rgba(242,193,78,.45) 0deg,rgba(242,193,78,.45) 220deg,#FFE7A3 320deg,#fff 350deg,rgba(242,193,78,.45) 360deg);
+  animation:spin 12s linear infinite;will-change:transform;backface-visibility:hidden}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- border A2: static frame, travelling highlight ---- */
+.fr2{position:absolute;inset:16px;border:11px solid rgba(242,193,78,.5);border-radius:24px}
+.edge{position:absolute;overflow:hidden}
+.edge.t{left:16px;right:16px;top:16px;height:11px}.edge.b{left:16px;right:16px;bottom:16px;height:11px}
+.edge.l{top:16px;bottom:16px;left:16px;width:11px}.edge.r{top:16px;bottom:16px;right:16px;width:11px}
+.hl{position:absolute;left:0;top:0;will-change:transform;animation:var(--a) 9s linear infinite}
+.edge.t .hl,.edge.b .hl{width:420px;height:11px;background:linear-gradient(90deg,transparent,#FFE7A3 60%,#fff 85%,transparent)}
+.edge.b .hl{background:linear-gradient(270deg,transparent,#FFE7A3 60%,#fff 85%,transparent)}
+.edge.l .hl,.edge.r .hl{width:11px;height:420px;background:linear-gradient(180deg,transparent,#FFE7A3 60%,#fff 85%,transparent)}
+.edge.l .hl{background:linear-gradient(0deg,transparent,#FFE7A3 60%,#fff 85%,transparent)}
+/* perimeter split by edge length: top 0-32%, right 32-50%, bottom 50-82%, left 82-100% */
+@keyframes eT{0%{transform:translateX(-420px)}32%{transform:translateX(1888px)}100%{transform:translateX(1888px)}}
+@keyframes eR{0%,30%{transform:translateY(-420px)}50%{transform:translateY(1048px)}100%{transform:translateY(1048px)}}
+@keyframes eB{0%,48%{transform:translateX(1888px)}82%{transform:translateX(-420px)}100%{transform:translateX(-420px)}}
+@keyframes eL{0%,80%{transform:translateY(1048px)}100%{transform:translateY(-420px)}}
+/* ---- border B: marquee bulbs that chase round the edge ---- */
+.bulb{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#FFC27A;box-shadow:0 0 14px 4px rgba(247,148,29,.8);
+  animation:chase 1.2s steps(1,end) infinite;animation-delay:calc(var(--k) * -0.4s)}
+@keyframes chase{0%{opacity:1}33%{opacity:.18}100%{opacity:.18}}
+.rail{position:absolute;inset:26px;border:3px solid rgba(247,148,29,.45);border-radius:20px}
+/* ---- timeline (one 30 s pass) ---- */
+.s{--T:60s}
+.scene,.rays,.gl,.ck,.up{animation-duration:var(--T);animation-fill-mode:both;animation-timing-function:linear}
+.s1{animation-name:sc1}.s2{animation-name:sc2}.s3{animation-name:sc3}.rays{animation-name:rays}
+@keyframes sc1{0%{opacity:0}1%{opacity:1}49%{opacity:1}51%{opacity:0}100%{opacity:0}}
+@keyframes sc2{0%,50%{opacity:0}52%{opacity:1}100%{opacity:1}}
+@keyframes sc3{0%,69%{opacity:0}72%{opacity:1}100%{opacity:1}}
+@keyframes rays{0%{opacity:0;transform:translate(-50%,-50%) rotate(0)}3%{opacity:1}49%{opacity:1}51%{opacity:0;transform:translate(-50%,-50%) rotate(22deg)}100%{opacity:0;transform:translate(-50%,-50%) rotate(22deg)}}
+/* staggered rise-ins, each with its own start time (--at, % of 30 s) */
+.up{animation-name:var(--n)}
+</style></head><body>
+<div id="s" class="s"></div>
+<script>
+const q=new URLSearchParams(location.search);
+const NAME=q.get("name")||"Ben Stamatovski";
+const s=document.getElementById("s");
+const STAR='<svg class="star" viewBox="0 0 100 100"><polygon points="50,3 61,38 98,38 68,60 79,95 50,73 21,95 32,60 2,38 39,38" fill="none" stroke="#F2C14E" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+s.innerHTML=`<div class="rays"></div>${STAR}
+<div class="scene s1">
+  <div class="kicker up" data-at="1.2">Core Values Spotlight</div>
+  <div class="name goldtxt up" data-at="2.2">${NAME}</div>
+  <div class="line up" data-at="3.4">Thank you for living our values.</div>
+  <div class="chips"><div class="chip up" data-at="4.6"><i>★</i>We Help</div><div class="chip up" data-at="5.2"><i>★</i>We Partner</div></div>
+</div>
+<div class="scene s2">
+  <div class="who up" data-at="31">Why <b>${NAME}</b> is on the screen</div>
+  <div class="story up" data-at="31.8">Volunteered to count the machines at <em>Novy</em> and <em>NASG</em> to help out Jamie.</div>
+  <div class="cards">
+    <div class="vc up" data-at="33.6"><div class="gl" data-at="35.6"></div><div class="ck" data-at="35.6">✓</div><div class="v">We Help</div><div class="q">We go above and beyond for customers and colleagues.</div></div>
+    <div class="vc up" data-at="34.1"><div class="gl" data-at="37.8"></div><div class="ck" data-at="37.8">✓</div><div class="v">We Partner</div><div class="q">We work together to solve problems.</div></div>
+  </div>
+</div>
+<img class="logo" src="../../../assets/ramstar-logo-reverse.png"><div class="frame" id="frame"></div>`;
+
+const B=q.get("b")||"sweep", fr=document.getElementById("frame");
+if(B==="sweep") fr.innerHTML='<div class="sweep"></div>';
+if(B==="edge") fr.innerHTML='<div class="fr2"></div>'+[["t","eT"],["r","eR"],["b","eB"],["l","eL"]].map(([c,a])=>`<div class="edge ${c}"><div class="hl" style="--a:${a}"></div></div>`).join("");
+if(B==="bulbs"){ let h='<div class="rail"></div>', k=0; const W=1920,H=1080,m=27,gap=60;
+  const pts=[]; for(let x=m;x<=W-m;x+=gap) pts.push([x,m]); for(let y=m+gap;y<=H-m;y+=gap) pts.push([W-m,y]);
+  for(let x=W-m-gap;x>=m;x-=gap) pts.push([x,H-m]); for(let y=H-m-gap;y>m;y-=gap) pts.push([m,y]);
+  pts.forEach(([x,y],i)=>{h+=`<div class="bulb" style="left:${x}px;top:${y}px;--k:${i%3}"></div>`}); fr.innerHTML=h; }
+// build one keyframe rule per element: rise in at its time, hold to the end of the pass
+const T=60, css=[];
+document.querySelectorAll("[data-at]").forEach((el,i)=>{
+  const at=+el.dataset.at, p=a=>(a/T*100).toFixed(2)+"%", n="k"+i;
+  if(el.classList.contains("gl")||el.classList.contains("ck")){
+    css.push(`@keyframes ${n}{0%,${p(at)}{opacity:0;transform:scale(${el.classList.contains("ck")?".4":"1"})}${p(at+0.5)}{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}`);
+  } else {
+    css.push(`@keyframes ${n}{0%,${p(at)}{opacity:0;transform:translateY(34px)}${p(at+0.9)}{opacity:1;transform:none}100%{opacity:1;transform:none}}`);
+  }
+  el.style.animation=`${n} ${T}s cubic-bezier(.22,1,.36,1) both`;
+});
+const st=document.createElement("style"); st.textContent=css.join("\n"); document.head.appendChild(st);
+
+// ?t=seconds freezes the timeline (for stills)
+if(q.get("t")!==null){ requestAnimationFrame(()=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=(+q.get("t"))*1000})); }
+</script></body></html>
