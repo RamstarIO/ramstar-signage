@@ -26,7 +26,6 @@
 .t-star--milestone { right: -120px; bottom: -260px; width: 1000px; height: 1000px; }
 .t-star--value     { left: -200px; bottom: -240px; width: 820px; height: 820px; }
 .t-star--safety    { right: -160px; top: -180px; width: 940px; height: 940px; }
-.t-star--spotlight { left: -160px; bottom: -220px; width: 760px; height: 760px; }
 .t-star--event     { left: -60px; top: 150px; width: 760px; height: 760px; }
 
 .t-frame {
@@ -149,49 +148,6 @@
 .t-frame--anniversaries.t-frame--many { padding-top: 80px; gap: 36px; }
 .t-frame--anniversaries .t-names--many { row-gap: 18px; }
 .t-frame--anniversaries .t-names--many .t-name { gap: 20px; padding-top: 10px; }
-
-/* Spotlight */
-.t-slide--split { display: grid; grid-template-columns: 820px minmax(0, 1fr); }
-.t-spot-left {
-  background: #0E2A56;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.t-spot-logo {
-  position: relative;
-  width: 560px;
-  height: 560px;
-  box-sizing: border-box;
-  padding: 56px;
-  background: #FFFFFF;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.t-spot-logo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-.t-spot-logo-text {
-  font: 800 72px/1 "Barlow Condensed", sans-serif;
-  text-transform: uppercase;
-  text-align: center;
-  color: #0E2A56;
-}
-.t-spot-right {
-  box-sizing: border-box;
-  padding: 110px 110px 96px;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-.t-kicker {
-  font: 600 56px/1.1 "Barlow Condensed", sans-serif;
-  color: #194B98;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
 
 /* Milestone */
 .t-big-number {
@@ -1365,3 +1321,228 @@
 .t-ac-card--big .t-ac-seat { font-size: 64px; }
 .t-ac-card--big .t-ac-people { font-size: 46px; }
 .t-ac-card--big .t-ac-duties { font-size: 36px; }
+
+/* ---------- Core Values Spotlight (type "spotlight") ----------
+   docs/design/spotlight/README.md; spotlight.html there is the layout and
+   motion spec. Two scenes, each half the slide: --half comes from the
+   player's --slide-dur (duration + 1 s). Each timed part's start is --at
+   (set in templates.js). Gold is reserved for special slides, not a brand
+   colour. Only transform and opacity animate, and only while the layer is
+   visible; the frame's sweep rotates on its own GPU layer. */
+.t-slide.t-spot {
+  --half: calc((var(--slide-dur, 61s) - 1s) / 2);
+  --spot-gold: #E9B949;
+  --spot-mist: #D6DDEA;
+  background: radial-gradient(ellipse 1100px 800px at 50% 38%, #1A4785 0%, #0E2A56 45%, #071733 100%);
+  color: #FFFFFF;
+}
+.t-spot-gold {
+  background: linear-gradient(170deg, #FFE7A3 5%, #F2C14E 50%, #C8901A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.t-spot-star {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 1250px;
+  height: 1250px;
+  margin: -625px 0 0 -625px;
+  opacity: 0.07;
+}
+.t-spot-star svg { width: 100%; height: 100%; display: block; }
+
+.t-spot-scene { position: absolute; inset: 0; z-index: 0; opacity: 0; }
+
+/* Scene 1: the reveal */
+.t-spot-s1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+.t-spot-rays {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 40%;
+  width: 2400px;
+  height: 2400px;
+  margin: -1200px 0 0 -1200px;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 231, 163, 0.10) 0deg 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 55%);
+  mask: radial-gradient(circle, #000 0%, transparent 55%);
+}
+.t-spot-kicker {
+  font: 700 34px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--spot-gold);
+}
+.t-spot-kicker--s1 { display: flex; align-items: center; justify-content: center; gap: 24px; }
+.t-spot-kicker--s1::before,
+.t-spot-kicker--s1::after { content: ""; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, var(--spot-gold)); }
+.t-spot-kicker--s1::after { background: linear-gradient(90deg, var(--spot-gold), transparent); }
+.t-spot-name {
+  font: 800 200px/0.9 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-top: 40px;
+}
+.t-spot-name--wrap { white-space: normal; max-width: 1640px; }
+.t-spot-thanks { font: 500 48px/1.3 "Barlow", sans-serif; color: var(--spot-mist); margin-top: 34px; }
+.t-spot-badges { display: flex; justify-content: center; gap: 28px; margin-top: 56px; }
+.t-spot-badge {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 34px 16px;
+  border: 3px solid #F2C14E;
+  border-radius: 999px;
+  background: rgba(7, 23, 51, 0.55);
+  font: 800 46px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-spot-badge-star { color: #F2C14E; font-size: 36px; }
+
+/* Scene 2: the story */
+.t-spot-s2 {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 120px 70px;
+  box-sizing: border-box;
+}
+.t-spot-kicker--s2 { font-size: 38px; letter-spacing: 0.3em; }
+.t-spot-kicker--s2 b { color: #FFFFFF; font-weight: 800; }
+.t-spot-story { font: 700 92px/1.1 "Barlow", sans-serif; margin: 30px 0 0; max-width: 1640px; }
+.t-spot-story .t-accent { color: #F2C14E; }
+.t-spot-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; width: 1680px; margin-top: 70px; }
+.t-spot-cards--3 { grid-template-columns: 1fr 1fr 1fr; }
+.t-spot-card {
+  position: relative;
+  border-radius: 18px;
+  background: #163A72;
+  border: 3px solid #3B5C93;
+  padding: 44px 50px 46px;
+  overflow: hidden;
+}
+.t-spot-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 18px;
+  border: 3px solid #F2C14E;
+  box-shadow: 0 0 40px rgba(242, 193, 78, 0.35) inset;
+  opacity: 0;
+}
+.t-spot-check {
+  position: absolute;
+  right: 44px;
+  top: 42px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #FFE7A3, #F2C14E 50%, #C8901A);
+  color: #0E2A56;
+  font: 800 50px/80px "Barlow Condensed", sans-serif;
+  text-align: center;
+  opacity: 0;
+}
+.t-spot-card-name {
+  position: relative;
+  font: 800 80px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-right: 96px; /* clears the check */
+}
+.t-spot-card-line { position: relative; font: 500 44px/1.35 "Barlow", sans-serif; color: var(--spot-mist); margin-top: 20px; max-width: 640px; }
+.t-spot-cards--3 .t-spot-card { padding: 38px 36px 40px; }
+.t-spot-cards--3 .t-spot-check { right: 30px; top: 32px; width: 64px; height: 64px; font-size: 40px; line-height: 64px; }
+.t-spot-cards--3 .t-spot-card-name { font-size: 60px; padding-right: 76px; }
+.t-spot-cards--3 .t-spot-card-line { font-size: 38px; max-width: none; }
+
+/* The frame: a ring masked to just its border area; the sweep (a big conic
+   gradient) turns inside it, so the light follows the rounded corners. */
+.t-spot-frame { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.t-spot-ring {
+  position: absolute;
+  inset: 16px;
+  padding: 11px;
+  border-radius: 24px;
+  overflow: hidden;
+  will-change: transform;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.t-spot-sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2400px;
+  height: 2400px;
+  margin: -1200px 0 0 -1200px;
+  background: conic-gradient(from 0deg, rgba(242, 193, 78, 0.45) 0deg, rgba(242, 193, 78, 0.45) 220deg, #FFE7A3 320deg, #FFFFFF 350deg, rgba(242, 193, 78, 0.45) 360deg);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+/* "border": "static" (and reduced motion): the same ring, no sweep, a soft highlight top right */
+.t-spot--static .t-spot-sweep { display: none; }
+.t-spot--static .t-spot-ring {
+  background:
+    radial-gradient(ellipse 900px 600px at 100% 0%, rgba(255, 231, 163, 0.95), rgba(255, 231, 163, 0) 70%),
+    rgba(242, 193, 78, 0.45);
+}
+.t-spot .t-logo { right: 80px; bottom: 50px; padding: 0; z-index: 6; }
+.t-spot .t-logo img { width: 220px; height: auto; }
+
+/* Motion */
+.t-spot-up { opacity: 0; }
+.layer.is-visible .t-spot-s1 {
+  animation:
+    t-spot-show 600ms ease-out both,
+    t-spot-hide 1200ms linear calc(var(--half) - 600ms) forwards;
+}
+.layer.is-visible .t-spot-s2 { animation: t-spot-show 1200ms linear calc(var(--half) - 600ms) both; }
+.layer.is-visible .t-spot-rays {
+  animation:
+    t-spot-show 2000ms ease-out both,
+    t-spot-rays-turn var(--half) linear both;
+}
+.layer.is-visible .t-spot-up { animation: t-spot-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--at) both; }
+.layer.is-visible .t-spot-glow { animation: t-spot-show 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--at) both; }
+.layer.is-visible .t-spot-check { animation: t-spot-pop 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--at) both; }
+.layer.is-visible .t-spot-sweep { animation: t-spot-spin 12s linear infinite; }
+@keyframes t-spot-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes t-spot-hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes t-spot-rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes t-spot-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes t-spot-rays-turn { from { transform: rotate(0deg); } to { transform: rotate(22deg); } }
+@keyframes t-spot-spin { to { transform: rotate(360deg); } }
+
+/* Reduced motion: no rises, rays or sweep. Scene 1 shows complete, then
+   cuts to scene 2 complete (cards earned) at the halfway point. */
+@media (prefers-reduced-motion: reduce) {
+  .t-spot-s1 { opacity: 1; }
+  .t-spot-up, .t-spot-glow, .t-spot-check { opacity: 1; }
+  .t-spot-rays, .t-spot-sweep { display: none; }
+  .t-spot-ring {
+    background:
+      radial-gradient(ellipse 900px 600px at 100% 0%, rgba(255, 231, 163, 0.95), rgba(255, 231, 163, 0) 70%),
+      rgba(242, 193, 78, 0.45);
+  }
+  .layer.is-visible .t-spot-up,
+  .layer.is-visible .t-spot-glow,
+  .layer.is-visible .t-spot-check { animation: none; }
+  .layer.is-visible .t-spot-s1 { animation: t-spot-hide 1ms linear var(--half) forwards; }
+  .layer.is-visible .t-spot-s2 { animation: t-spot-show 1ms linear var(--half) both; }
+}

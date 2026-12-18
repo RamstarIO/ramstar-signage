@@ -90,7 +90,7 @@
    (set as class m-sheen or m-beat on the slide), and a slide in slides.json
    can override it with "moment": "sheen" | "beat" | "none".
 
-   3a. Steel sheen (spotlight): a band of light sweeps
+   3a. Steel sheen (photo feature): a band of light sweeps
    across the hero text, like light catching polished metal.
    How it's drawn (see makeHero in templates.js): a copy of the text in the
    highlight colour (--glint) sits in a window (.t-sheen) that only shows a
