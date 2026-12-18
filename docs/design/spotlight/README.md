@@ -5,6 +5,7 @@ Approved: a 60-second "Core Values Spotlight" recognising one employee. The firs
 | File | Shows |
 |---|---|
 | `spotlight.mp4` | The full 60-second pass |
+| `border-pulse.mp4` | A close look at the border pulse |
 | `spotlight-scene1.png` | Scene 1: the reveal |
 | `spotlight-scene2.png` | Scene 2: the story |
 | `spotlight.html` | **Layout and motion spec** (standalone prototype). Serve the repo root and open `/docs/design/spotlight/spotlight.html`; `?t=45` freezes it at 45 s. Match its sizes, colours and timings. Rebuild it properly as a type; don't copy the prototype's structure. |
@@ -32,17 +33,14 @@ Approved: a 60-second "Core Values Spotlight" recognising one employee. The firs
 | `values` | 1–3 entries. Each gives a badge on scene 1 (★ + name) and a card on scene 2 (name + `line`). Use the wording from the company-values slides. With 3, the cards go in 3 columns. |
 | `duration` | The whole slide. **Each scene gets half** (60 → 30 s + 30 s). |
 | `kicker` | Optional. Default "Core Values Spotlight". |
-| `border` | Optional: `"sweep"` (default) or `"static"` (no rotation, for slow TVs). |
 
 ## Look (1920×1080)
 - **Background:** radial gradient `ellipse 1100×800 at 50% 38%: #1A4785 → #0E2A56 (45%) → #071733`. A large star outline (1250 px, `#F2C14E` at 7% opacity) sits behind everything, centred at (50%, 44%).
 - **Gold:** gradient text `170deg, #FFE7A3 5% → #F2C14E 50% → #C8901A 100%`. Flat accent `#E9B949`. Gold is reserved for special slides; it is not a brand colour.
-- **Border (on for the whole slide):** a rounded gold frame with a light sweeping around it, which follows the rounded corners exactly.
-  - **Frame:** a ring inset 16 px, 11 px thick, radius 24. It is made by masking an element to just its border area (`padding: 11px` with `mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)`, `mask-composite: exclude`, plus the `-webkit-` versions).
-  - **Sweep:** inside the ring, a 2400×2400 child with `conic-gradient(from 0deg, rgba(242,193,78,.45) 0–220deg, #FFE7A3 320deg, #fff 350deg, back to .45 at 360deg)` rotates once every **12 s** (`linear`, infinite). Only the ring shows, so the highlight sweeps around the frame.
-  - Use `will-change: transform` and `backface-visibility: hidden` on the rotating child (and `will-change` on the ring) so it gets its own GPU layer.
-  - Don't use straight edge strips: they don't follow the rounded corners.
-  - **Fallback:** support `"border": "static"` on the slide, which shows the same ring with no sweep (the flat .45 gold, plus a soft highlight fixed at the top right). Use it if the sweep stutters on the Fire Sticks. Default `"sweep"`.
+- **Border (on for the whole slide):** a rounded gold frame whose glow pulses. It uses no masks or rotation; only opacity animates.
+  - **Frame:** an element inset 16 px with an 11 px solid border `rgba(242,193,78,.45)`, radius 24.
+  - **Glow:** a second element on top with the same position and radius, an 11 px `#FFE7A3` border, and `box-shadow: 0 0 50px 10px rgba(255,214,120,.8), inset 0 0 44px 6px rgba(255,214,120,.55)`. Its **opacity** pulses 0 → 1, 2.6 s `ease-in-out`, `infinite alternate` (one dim-to-bright-to-dim cycle every 5.2 s). Give it `will-change: opacity`.
+  - The earlier sweep border (masked rotating conic gradient) did not work on the TVs. Remove it, and the `border` option, completely.
 - **Logo:** the Ramstar reverse logo at the bottom right (right 80, bottom 50, 220 px, no box), above the frame.
 
 **Scene 1: the reveal** (centred column)
@@ -76,4 +74,4 @@ Approved: a 60-second "Core Values Spotlight" recognising one employee. The firs
 **General:**
 - Transform and opacity only. Animations run only while the layer is visible (`.layer.is-visible`).
 - No progress-bar change is needed, but no mid-slide beat either: the scene change is the moment.
-- **Reduced motion:** no rises, rays or sweep (static border). Show scene 1 complete, then cut to scene 2 complete at the halfway point.
+- **Reduced motion:** no rises, rays or pulse (the frame shows at half glow). Show scene 1 complete, then cut to scene 2 complete at the halfway point.
