@@ -14,7 +14,7 @@
  *     "values": [{ "name": "We Help", "line": "We go above and beyond for customers and colleagues." }] }
  *   (spotlight: the Core Values Spotlight, gold. "name" and 1-3 "values" (each "name" + "line") are required;
  *    each scene takes half of "duration"; the story's *accent* is gold; "kicker" defaults to
- *    "Core Values Spotlight"; "border": "static" stops the sweeping light round the frame for slow TVs.)
+ *    "Core Values Spotlight"; the gold frame's glow pulses for the whole slide.)
  *   { "type": "milestone", "number": "100,000", "label": "Cuts completed", "note": "This year. Thank you, team." }
  *   { "type": "value", "index": "1 of 5", "name": "We Partner", "label": "What it looks like here",
  *     "examples": ["...", "..."] }
@@ -570,8 +570,8 @@
   // ---------- Core Values Spotlight (docs/design/spotlight/README.md) ----------
   // One employee, two scenes that each take half the slide: the reveal (gold
   // name, value badges) and the story (what they did, a card per value that is
-  // "earned" in turn). A gold frame with a light sweeping round it stays on
-  // for the whole slide; "border": "static" stops the sweep for slow TVs.
+  // "earned" in turn). A rounded gold frame whose glow pulses stays on for
+  // the whole slide.
   // Every timed part carries --at, its start in seconds within its scene;
   // scene 2 adds --half, which templates.css works out from the player's
   // --slide-dur, so the halves always follow the slide's real duration.
@@ -640,7 +640,6 @@
       const name = String(slide.name || "").trim();
       const values = spotlightValues(slide);
       const root = slideRoot("navy t-spot", slide, "none");
-      if (slide.border === "static") root.classList.add("t-spot--static");
 
       const bgStar = h("div", "t-spot-star");
       bgStar.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="#F2C14E" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><polygon points="${STAR_POINTS}"/></svg>`;
@@ -685,9 +684,8 @@
         cards
       );
 
-      // The frame: a ring masked to its border, with the sweep rotating inside it.
-      const frame = h("div", "t-spot-frame");
-      add(frame, add(h("div", "t-spot-ring"), h("div", "t-spot-sweep")));
+      // The frame: a rounded gold border with a glow on top that pulses (opacity only).
+      const frame = add(h("div", "t-spot-frame"), h("div", "t-spot-frame-line"), h("div", "t-spot-frame-glow"));
 
       const logo = logoBadge("right", "navy");
       const logoImg = logo.querySelector("img");

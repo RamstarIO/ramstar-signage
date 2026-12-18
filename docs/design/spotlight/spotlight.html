@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Spotlight slide - design reference</title>
-<!-- Approved: default view (border "sweep", 12 s per lap). ?t=SECONDS freezes the timeline. ?b=edge shows the rejected straight-strip border; "bulbs" was not chosen. -->
+<!-- Approved: default view (border "pulse"). ?t=SECONDS freezes the timeline. The sweep, edge and bulbs borders were rejected. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
 <style>
 :root{--navy:#0E2A56;--deep:#071733;--card:#163A72;--line:#3B5C93;--orange:#F7941D;--mist:#D6DDEA;--steel:#AFC0DA;--slate:#8EA3C6;
@@ -74,6 +74,12 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:var(--deep)}
 @keyframes eR{0%,30%{transform:translateY(-420px)}50%{transform:translateY(1048px)}100%{transform:translateY(1048px)}}
 @keyframes eB{0%,48%{transform:translateX(1888px)}82%{transform:translateX(-420px)}100%{transform:translateX(-420px)}}
 @keyframes eL{0%,80%{transform:translateY(1048px)}100%{transform:translateY(-420px)}}
+/* ---- border P: plain rounded gold frame whose glow pulses (opacity only) ---- */
+.pf,.pg{position:absolute;inset:16px;border-radius:24px}
+.pf{border:11px solid rgba(242,193,78,.45)}
+.pg{border:11px solid #FFE7A3;box-shadow:0 0 50px 10px rgba(255,214,120,.8),inset 0 0 44px 6px rgba(255,214,120,.55);
+  opacity:0;will-change:opacity;animation:pulse 2.6s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:0}to{opacity:1}}
 /* ---- border B: marquee bulbs that chase round the edge ---- */
 .bulb{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#FFC27A;box-shadow:0 0 14px 4px rgba(247,148,29,.8);
   animation:chase 1.2s steps(1,end) infinite;animation-delay:calc(var(--k) * -0.4s)}
@@ -113,7 +119,8 @@ s.innerHTML=`<div class="rays"></div>${STAR}
 </div>
 <img class="logo" src="../../../assets/ramstar-logo-reverse.png"><div class="frame" id="frame"></div>`;
 
-const B=q.get("b")||"sweep", fr=document.getElementById("frame");
+const B=q.get("b")||"pulse", fr=document.getElementById("frame");
+if(B==="pulse") fr.innerHTML='<div class="pf"></div><div class="pg"></div>';
 if(B==="sweep") fr.innerHTML='<div class="sweep"></div>';
 if(B==="edge") fr.innerHTML='<div class="fr2"></div>'+[["t","eT"],["r","eR"],["b","eB"],["l","eL"]].map(([c,a])=>`<div class="edge ${c}"><div class="hl" style="--a:${a}"></div></div>`).join("");
 if(B==="bulbs"){ let h='<div class="rail"></div>', k=0; const W=1920,H=1080,m=27,gap=60;
