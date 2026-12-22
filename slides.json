@@ -118,8 +118,8 @@
       "type": "shoutout",
       "theme": "orange",
       "team": "MFG Team",
-      "achievement": "Our Manufacturing Team hit its *on-time delivery targets* ELEVEN weeks in a row!",
-      "streak": { "done": 11, "unit": "Week", "next": "keep it going" },
+      "achievement": "Our Manufacturing Team hit its *on-time delivery targets* TWELVE weeks in a row!",
+      "streak": { "done": 12, "unit": "Week", "next": "keep it going" },
       "message": "Your hard work, teamwork, and commitment are paying off!"
     },
     {
@@ -176,6 +176,16 @@
       "time": "Wear your coziest PJs to work!",
       "note": "Ugly, plaid or matching sets all welcome.",
       "decor": ["snow", "lights"],
+      "duration": 10
+    },
+    {
+      "title": "Team lunch - Dec 23",
+      "type": "event",
+      "tag": "Lunch is on Ramstar",
+      "name": "Team Lunch",
+      "date": "2026-12-23",
+      "time": "Broasted chicken & potatoes",
+      "note": "With salad and garlic bread. Thank you for a great year!",
       "duration": 10
     },
     {
